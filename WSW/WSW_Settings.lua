@@ -248,6 +248,9 @@ function build.ignored(c)
 end
 
 function build.data(c)
+  local how = T.button(c, "", nil, 24, "go")
+  how.onClick = function() WSW.UI.startFirst() end
+  row(c, "How to use WSW", "The welcome page and the guided tour, with made-up players.", how)
   local demo = T.toggle(c, function(on)
     Core.setDemo(on)
     if on then WSW.Mini.show(true) end
@@ -262,6 +265,7 @@ function build.data(c)
   row(c, "About WSW", function() return L("Version %s, links.", WSW.VERSION) end, about)
   c:OnRefresh(function()
     demo:Set(Core.demo ~= nil)
+    how:SetLabel(L("Show"), true)
     del:SetLabel(del.sure and L("Yes, delete all") or L("Delete"), true)
     about:SetLabel(L("Open"), true)
   end)
@@ -269,6 +273,7 @@ function build.data(c)
 end
 
 function Settings.deleteAll()
+  WSW.Tour.stop(true)
   Core.setDemo(false)
   WSWDB = nil
   Core.initDB()

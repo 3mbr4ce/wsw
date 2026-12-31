@@ -36,7 +36,7 @@ function T.C(key)
   local c = T.FIXED[key] or (T.LOOKS[T.look] or T.LOOKS.modern)[key]
   return c or T.FIXED.white
 end
-function T.rgb(key) local c = T.C(key) return c[1], c[2], c[3], c[4] or 1 end
+function T.rgb(key) local c = type(key) == "table" and key or T.C(key) return c[1], c[2], c[3], c[4] or 1 end
 function T.hexOf(key)
   local c = type(key) == "table" and key or T.C(key)
   return string.format("ff%02x%02x%02x", c[1] * 255, c[2] * 255, c[3] * 255)

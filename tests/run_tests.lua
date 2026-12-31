@@ -183,16 +183,33 @@ for _, class in ipairs({ "ROGUE", "DRUID", "MAGE" }) do
   end
   W.Settings.ui.query = "fenster" W.Settings.refresh() ok(W.Settings.ui.resultRows[1]:IsShown(), "settings search") W.Settings.ui.query = nil
 end
-for _, f in ipairs({ "Core", "Mini", "UI", "Settings", "Options", "Theme", "" }) do
+for _, f in ipairs({ "Core", "Mini", "UI", "Settings", "Options", "Theme", "Tour", "" }) do
   local s = io.open("WSW/WSW" .. (f ~= "" and "_" .. f or "") .. ".lua"):read("*a")
   local function need(k) k = k:gsub('\\"', '"'):gsub("\\n", "\n") if not W.DE[k] then missing[#missing + 1] = k end end
   for k in s:gmatch('L%("([^"\\]+)"') do need(k) end
   for a, b in s:gmatch('[rR]ow%(c, "([^"]+)", "([^"]+)"') do need(a) need(b) end
-  for k in s:gmatch('desc = "(.-)"') do need(k) end for k in s:gmatch('name = "(.-)"') do if k ~= "WSW" then need(k) end end
+  for k in s:gmatch('title = "(.-)"') do need(k) end for k in s:gmatch('text = "(.-)"') do need(k) end for a, b in s:gmatch('  { "(%d%. [^"]+)", "([^"]+)"') do need(a) need(b) end for k in s:gmatch('desc = "(.-)"') do need(k) end for k in s:gmatch('name = "(.-)"') do if k ~= "WSW" then need(k) end end
 end
 ok(W.DE[W.Options.ABOUT_TEXT], "About text in German") for _, k in ipairs({ "You hid this player", "No reaction, hidden for buffs only", "You need these", "Of little use to you", "Buffs", "Sentences" }) do if not W.DE[k] then missing[#missing + 1] = k end end
 eq(#missing, 0, "German text missing for: " .. table.concat(missing, " / "))
 
+-- the guided tour: made-up players, nothing whispered, nothing saved
+start({ first = true }) unit("nameplate1", "Real", "Druid", "DRUID") M.advance(2) local Tour = W.Tour local function step() return Tour.step and Tour.STEPS[Tour.step].key end
+W.UI.pages.first.tour:Click() ok(Tour.ui.box:IsShown() and Mini.ui.frame:IsShown() and not W.UI.ui.frame:IsShown(), "the tour opens next to the small window") eq(step(), "window", "first step") ok(not row("Real Druid") and row("Kira Stonewell"), "only made-up players")
+ok(Core.S().setupDone, "the welcome page does not come again") Tour.ui.next:Click() eq(step(), "ask", "Next") M.advance(8) eq(step(), "ask", "waits for the click")
+local first = Mini.cands[1].name row(first).ask[1]:Click() eq(step(), "answer", "Ask moves on") ok(Tour.ui.stage.arrow:IsShown() and Tour.ui.stage.name:GetText():find(first), "arrow on the stage") ok(Tour.ui.stage.say:GetText():find("^To "), "shows the whisper")
+M.advance(4.5) ok(what(first):find("Gave you"), "the made-up player answers with the buff") Tour.ui.back:Click() M.advance(8) eq(step(), "ask", "the thank-you does not push the tour on") Tour.ui.next:Click() ok(Core.askRec(Tour.ui.who, "buffs"), "Next asks for you")
+Tour.ui.next:Click() eq(step(), "next", "Ask next step") Mini.ui.next.en:Click() M.advance(1) Tour.ui.next:Click() eq(step(), "icon", "icon step") ok(Mini.ui.rows[1]:IsShown(), "somebody is there")
+Mini.ui.rows[1].find:Click() ok(Tour.ui.stage.arrow:IsShown() and Tour.ui.stage.say:GetText():find("nothing whispered"), "icon: only the arrow") Tour.ui.next:Click() for _ = 1, 9 do local r = Mini.ui.rows[1] if r:IsShown() and r.who then r.x:Click() end end M.advance(1)
+Tour.ui.next:Click() eq(step(), "portals", "portals step") ok(Mini.ui.search:IsShown(), "portals tab") Mini.ui.rows[1].ask[1]:Click() Tour.ui.next:Click() eq(step(), "gear", "last step") eq(Tour.ui.next.label:GetText(), "Done", "Done")
+Tour.ui.back:Click() Tour.ui.back:Click() ok(Mini.cands[1], "refilled after hiding everybody") Tour.go(4) Mini.ui.next.en:Click() M.advance(4.5) Tour.go(8) Tour.ui.next:Click() ok(not Tour.step and not Tour.ui.box:IsShown() and not Tour.ui.glow:IsShown() and not Core.demo, "the tour ends")
+M.advance(20) eq(#E.whispers, 0, "the tour never whispers, not even a late thank-you") eq(#E.targets, 0, "the tour targets nobody") ok(row("Real Druid") and not row("Kira Stonewell"), "real players are back") ok(not next(E.WSWDB.asked["Aric Vale"] or {}) and not next(E.WSWDB.ignored), "nothing saved")
+Core.S().minLevel = 60 Core.setWant("motw", false) E.SlashCmdList.WSW("tour") eq(#Core.missing(), 4, "the tour works with any settings") E.fire("PLAYER_REGEN_DISABLED") M.combat = true ok(Tour.step and not Tour.ui.box:IsShown(), "a fight hides the tour") M.combat = false E.fire("PLAYER_REGEN_ENABLED") ok(Tour.ui.box:IsShown(), "and it goes on")
+eq(E.key("ESCAPE"), "window", "Escape") ok(not Tour.step and Mini.ui.frame:IsShown(), "Escape ends the tour only") E.SlashCmdList.WSW("tour") Mini.ui.close:Click() ok(not Tour.step and not Core.demo, "closing the small window ends it")
+E.SlashCmdList.WSW("tour") Core.setDemo(false) ok(not Tour.step, "sample data off ends it") M.combat = true E.SlashCmdList.WSW("tour") ok(not Tour.step, "not in combat") M.combat = false
+W.UI.show(true) W.Settings.open("data") W.UI.startFirst() ok(W.UI.pages.first:IsShown(), "welcome page again from Settings") W.UI.ui.frame:Hide() W.UI.show(true) ok(not W.UI.ui.first and W.UI.pages[W.UI.activeTab]:IsShown(), "closing it brings the tabs back")
+-- a sample thank-you never goes out for real
+start() Core.setDemo(true) Mini.show(true) M.advance(1) row("Kira Stonewell").ask[1]:Click() M.advance(4.5) Core.setDemo(false) M.advance(20) eq(#E.whispers, 0, "sample data off: the sample thank-you is not sent")
 -- sample data: nothing whispered, nothing saved
 start() Core.setDemo(true) Mini.show(true) M.advance(1) ok(row("Kira Stonewell"), "sample players") row("Kira Stonewell").ask[1]:Click() M.advance(6) eq(#E.whispers, 0, "sample: no whisper") ok(E.WSWDB.asked["Aric Vale"] == nil or next(E.WSWDB.asked["Aric Vale"]) == nil, "sample: nothing saved") eq(#E.targets, 0, "sample: no targeting")
 Core.setDemo(false) M.advance(1) ok(not row("Kira Stonewell"), "sample off")

@@ -16,6 +16,7 @@ WSW_Sentences.lua
 WSW_Theme.lua
 WSW_Core.lua
 WSW_Mini.lua
+WSW_Tour.lua
 WSW_Settings.lua
 WSW_UI.lua
 WSW_Options.lua

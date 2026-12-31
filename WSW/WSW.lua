@@ -1,7 +1,7 @@
 -- WSW: Whisper Some Wishes
 -- Asks players near you for buffs and portals (WoW: Forever, Interface 16001). /wsw
 -- Files: WSW_Locale (English / German), WSW_Sentences (the whispers), WSW_Theme (look and parts), WSW_Core (engine),
---        WSW_Mini (small window), WSW_Settings and WSW_UI (big window), WSW_Options (the game's Options > AddOns page),
+--        WSW_Mini (small window), WSW_Tour (guided tour), WSW_Settings and WSW_UI (big window), WSW_Options (the game's Options > AddOns page),
 --        Bindings.xml (keys for "Ask next"), this file (start, slash commands).
 local ADDON, WSW = ...
 local Core, UI, Mini = WSW.Core, WSW.UI, WSW.Mini
@@ -18,6 +18,7 @@ SlashCmdList.WSW = function(msg)
   if cmd == "" then if Core.S().setupDone then Mini.show() else UI.show(true) end
   elseif cmd == "buffs" or cmd == "portals" or cmd == "sentences" or cmd == "settings" then open(cmd)
   elseif cmd == "hidden" or cmd == "ignored" then open("settings") if Core.S().setupDone then WSW.Settings.open("ignored") end
+  elseif cmd == "tour" then WSW.Tour.start()
   elseif cmd == "about" then WSW.Options.open()
   elseif cmd == "reset-window" then
     Core.S().pos = nil
@@ -29,6 +30,7 @@ SlashCmdList.WSW = function(msg)
     WSW.say("WSW " .. WSW.VERSION .. " - " .. WSW.TAGLINE)
     WSW.say(L("/wsw  open or close the small window"))
     WSW.say(L("/wsw settings  open the big window (also: buffs, portals, sentences, hidden)"))
+    WSW.say(L("/wsw tour  the guided tour with made-up players"))
     WSW.say(L("/wsw reset-window  put both windows back   /wsw about  links"))
   end
 end

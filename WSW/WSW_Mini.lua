@@ -104,6 +104,7 @@ function Mini.testArrow()
 end
 
 function Mini.showArrow(name, seconds, class, test)
+  if Core.demo and not test and WSW.Tour.found(name, class) then return true end
   local a = ui.arrow
   if not a then
     a = Mini.newArrow(UIParent)
@@ -554,6 +555,7 @@ function Mini.combat(on)
   if on then
     T.closeMenu()
     ui.back = ui.frame:IsShown()
+    WSW.Tour.combat(true)
     if ui.moving then ui.moving = nil ui.frame:StopMovingOrSizing() savePos() end
     for _, b in pairs(ui.next) do arm(b, nil) end
     ui.frame:Hide()
@@ -561,6 +563,7 @@ function Mini.combat(on)
     if ui.back and not Mini.dismissed then ui.frame:Show() end
     ui.back = nil
     Mini.refresh()
+    WSW.Tour.combat(false)
   end
 end
 

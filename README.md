@@ -13,6 +13,7 @@
 ## Features
 
 * **Small window**: opens by itself when somebody near you can help, and closes when you have everything.
+* **Easy start**: a welcome page and a one-minute tour with made-up players show you how it works. Nothing is whispered during the tour.
 * **One click**: targets the player, shows an arrow over them that only you see, and whispers. **Ask next** goes through the players one by one and can be put on a key. Click a player's class icon to only find them, without a whisper.
 * **Nobody gets spammed**: every player is asked once per hour, also after a relog. You see who was asked, who replied and who buffed you. Every row shows the player's level, and you can choose the lowest level to ask for buffs, for example only 60.
 * **Your class**: WSW switches on the buffs your class needs. You can change all 16 of them for each character.
@@ -52,6 +53,7 @@ WSW looks at the players the game shows around you (names, target, mouseover, gr
 
 * `/wsw` opens or closes the small window
 * `/wsw settings` opens the big window (also `/wsw buffs`, `/wsw portals`, `/wsw sentences`, `/wsw hidden`)
+* `/wsw tour` starts the guided tour
 * `/wsw reset-window` puts both windows back
 * `/wsw about` opens WSW's page in the game's options
 * `/wsw help` lists all commands

@@ -235,6 +235,7 @@ function Core.role()
 end
 function Core.fitMe(key) return Core.fit(key, Core.class(), Core.role()) end
 function Core.wants(key)
+  if Core.demo and Core.demo.tour then return Core.fitMe(key) == "need" end   -- the tour works with any settings
   local v = Core.char().buffs[key]
   if v == nil then return Core.fitMe(key) == "need" end
   return v
@@ -252,7 +253,7 @@ function Core.cities()
   for _, p in ipairs(Core.PORTALS) do if p.faction == f then out[#out + 1] = p end end
   return out
 end
-function Core.wantsCity(key) return Core.char().portals[key] ~= false end
+function Core.wantsCity(key) return Core.demo ~= nil and Core.demo.tour or Core.char().portals[key] ~= false end
 function Core.setCity(key, on) Core.char().portals[key] = (not on) and false or nil Core.changed() end
 
 ----------------------------------------------------------------------------------------------------
@@ -263,6 +264,7 @@ function Core.inCombat() return Yes(call(InCombatLockdown)) end
 
 -- the game blocks whispers from addons in dungeons, raids and running PvP matches
 function Core.chatBlocked()
+  if Core.demo then return false end
   if C_ChatInfo and Yes(call(C_ChatInfo.InChatMessagingLockdown)) then return true end
   local r = C_RestrictedActions
   local t = Enum and Enum.AddOnRestrictionType and Enum.AddOnRestrictionType.Chat
@@ -495,7 +497,7 @@ end
 -- the lowest level you want to ask for buffs (Settings, Asking). A player whose level the game hides ("??") is at least 10 above you
 local function highEnough(level)
   local min = tonumber(Core.S().minLevel) or 1
-  if min <= 1 then return true end
+  if min <= 1 or Core.demo and Core.demo.tour then return true end
   if level < 0 then level = (Num(call(UnitLevel, "player")) or 0) + 10 end
   return level >= min
 end
@@ -669,7 +671,10 @@ end
 ----------------------------------------------------------------------------------------------------
 
 function Core.whisper(name, text)
-  if Core.demo then WSW.say(L("Sample, not sent. To %s: %s", name, text)) return true end
+  if Core.demo then      -- never sent
+    if not WSW.Tour.whisper(name, text) then WSW.say(L("Sample, not sent. To %s: %s", name, text)) end
+    return true
+  end
   if Core.chatBlocked() then return false end
   local send = C_ChatInfo and C_ChatInfo.SendChatMessage or SendChatMessage
   return (pcall(send, text, "WHISPER", nil, name))
@@ -699,7 +704,10 @@ local function thank(name, rec)
   if not Core.S().thanks then return end
   local lang = rec.lang
   if not Core.S()[lang == "de" and "askDE" or "askEN"] then lang = Core.langs()[1] end
-  C_Timer.After(3 + math.random() * 3, function() Core.whisper(name, Core.sentence(lang, "thanks", name)) end)
+  local demo = Core.demo      -- a sample thank-you must never go out for real after the sample data was switched off
+  C_Timer.After(3 + math.random() * 3, function()
+    if Core.demo == demo then Core.whisper(name, Core.sentence(lang, "thanks", name)) end
+  end)
 end
 
 -- a buff landed on you: was it someone you asked?
@@ -905,15 +913,22 @@ end
 local SAMPLE = { { "Kira Stonewell", "PRIEST", 60 }, { "Borin Deepforge", "PALADIN", 58 }, { "Maela Dawnford", "PALADIN", 60 },
   { "Thalen Brightoak", "DRUID", 47 }, { "Sanna Whitlock", "MAGE", 60 }, { "Perrin Ashdown", "MAGE", 44 } }
 
-function Core.setDemo(on)
+-- everybody asked or hidden: start over, so that somebody is left to ask
+function Core.refillDemo()
+  if not Core.demo then return end
+  Core.have, Core.demo.asked, Core.demo.ignored = {}, {}, {}
+  Core.changed()
+end
+
+-- tour = for the guided tour: everybody answers with a buff, and your own buff and level settings do not matter
+function Core.setDemo(on, tour)
   if on == (Core.demo ~= nil) then return end
-  queue = nil
   wipe(Core.seen) wipe(Core.whoMages)
   if on then
     local keep = Core.have
-    Core.demo = { asked = {}, ignored = {}, keep = keep, answer = function(name, kind)
+    Core.demo = { asked = {}, ignored = {}, keep = keep, tour = tour, answer = function(name, kind)
       local mine = Core.demo
-      if name:find("^T") then
+      if name:find("^T") and not tour then
         C_Timer.After(5, function() if Core.demo == mine then Core.gotWhisper(name) end end)
       elseif kind == "buffs" then
         C_Timer.After(4, function()

@@ -131,7 +131,7 @@ function UI.show(v)
   if not ui.frame then return end
   if v == nil then v = not ui.frame:IsShown() end
   ui.frame:SetShown(v)
-  if v then if Core.S().setupDone then UI.selectTab(UI.activeTab) else UI.startFirst() end end
+  if v then if Core.S().setupDone then ui.first = nil UI.selectTab(UI.activeTab) else UI.startFirst() end end
 end
 
 local refreshing = false
@@ -420,12 +420,35 @@ function UI.buildSentences(page)
 end
 
 ----------------------------------------------------------------------------------------------------
--- First start: three quick choices
+-- First start: how WSW works in three steps, three quick choices, and the guided tour
 ----------------------------------------------------------------------------------------------------
+
+local HOW = {
+  { "1. Go to a city", "The small window opens when somebody near you can give you a buff." },
+  { "2. Click Ask", "WSW targets the player, shows an arrow over them and whispers for you." },
+  { "3. Get your buff", "You see who replied and who buffed you. WSW says thanks." },
+}
 
 function UI.buildFirst(page)
   page.title, page.desc = T.heading(page, 24)
-  page.title:SetPoint("TOPLEFT", 40, -40)
+  page.title:SetPoint("TOPLEFT", 40, -22)
+  page.how = T.text(page, 15, "gold")
+  page.how:SetPoint("TOPLEFT", 40, -84)
+  page.cards = {}
+  local cw = math.floor((UI.W - 2 - 80 - 2 * 14) / 3)
+  for i = 1, #HOW do
+    local c = T.box(page, "well", "line")
+    c:SetSize(cw, 94)
+    c:SetPoint("TOPLEFT", 40 + (i - 1) * (cw + 14), -110)
+    c.t = T.text(c, 14, "ink")
+    c.t:SetPoint("TOPLEFT", 14, -13)
+    c.d = T.wrap(T.text(c, 12, "dim"), cw - 28)
+    c.d:SetJustifyV("TOP")
+    c.d:SetPoint("TOPLEFT", 14, -36)
+    page.cards[i] = c
+  end
+  page.choose = T.text(page, 15, "gold")
+  page.choose:SetPoint("TOPLEFT", 40, -226)
   page.lang = T.seg(page, { "English", "Deutsch" }, function(i) Core.S().lang = i == 2 and "de" or "en" Core.changed() end)
   page.ask = T.seg(page, { "English", "German", "Both" }, function(i)
     Core.S().askEN, Core.S().askDE = i ~= 2, i ~= 1
@@ -434,26 +457,31 @@ function UI.buildFirst(page)
   page.names = T.toggle(page, function(on) Core.setNames(on) page:Refresh() end)
   page.rows = {}
   for i, ctl in ipairs({ page.lang, page.ask, page.names }) do
-    local r = T.settingRow(page, 700, "", "", ctl, 58)
-    r:SetPoint("TOPLEFT", page, "TOPLEFT", 28, -110 - (i - 1) * 58)
+    local r = T.settingRow(page, 700, "", "", ctl, 48)
+    r:SetPoint("TOPLEFT", page, "TOPLEFT", 28, -250 - (i - 1) * 48)
     r:SetPoint("RIGHT", page, "RIGHT", -28, 0)
     page.rows[i] = r
   end
-  page.start = T.button(page, "", 160, 32, "go")
-  page.start:SetPoint("TOPLEFT", 40, -310)
+  page.tour = T.button(page, "", 200, 34, "go")
+  page.tour:SetPoint("TOPLEFT", 40, -414)
+  page.tour.onClick = function() WSW.Tour.start() end
+  page.start = T.button(page, "", 200, 34, "btn")
+  page.start:SetPoint("LEFT", page.tour, "RIGHT", 12, 0)
   page.start.onClick = function()
     Core.S().setupDone = true
-    ui.first = nil
-    ui.frame:Hide()
+    UI.leaveFirst()
     WSW.say(L("WSW is ready. Type /wsw to open it."))
     WSW.Mini.show(true)
   end
   page.foot = T.text(page, 12, "dim")
-  page.foot:SetPoint("LEFT", page.start, "RIGHT", 14, 0)
+  page.foot:SetPoint("TOPLEFT", 40, -460)
   function page:Refresh()
     local s = Core.S()
     self.title:SetText(L("Welcome to WSW"))
-    self.desc:SetText(L("WSW asks players near you for buffs and portals. Three quick choices and you are done."))
+    self.desc:SetText(L("WSW asks players near you for buffs and portals, so you do not have to type."))
+    self.how:SetText(L("How to use WSW"))
+    for i, c in ipairs(self.cards) do c.t:SetText(L(HOW[i][1])) c.d:SetText(L(HOW[i][2])) end
+    self.choose:SetText(L("Three quick choices"))
     self.lang:Set(s.lang == "de" and 2 or 1)
     self.ask:SetLabels({ L("English"), L("German"), L("Both") })
     self.ask:Set(s.askEN and s.askDE and 3 or s.askDE and 2 or 1)
@@ -462,12 +490,19 @@ function UI.buildFirst(page)
       { "Ask other players in", "The language of your whispers." },
       { "Show player names", "WSW finds players by the names over their heads. Without them it sees only your group and your target." } }
     for i, r in ipairs(self.rows) do r.title:SetText(L(texts[i][1])) r.desc:SetText(L(texts[i][2])) end
-    self.start:SetLabel(L("Start"))
-    self.foot:SetText(L("You can change all of this later in Settings."))
+    self.tour:SetLabel(L("Start the tour"))
+    self.start:SetLabel(L("Skip the tour"))
+    self.foot:SetText(L("The tour takes a minute and uses made-up players. Nothing is whispered. You can change everything later in Settings."))
   end
 end
 
+function UI.leaveFirst()
+  ui.first = nil
+  ui.frame:Hide()
+end
+
 function UI.startFirst()
+  WSW.Tour.stop(true)
   ui.first = true
   for key, p in pairs(UI.pages) do p:SetShown(key == "first") end
   ui.frame:Show()
