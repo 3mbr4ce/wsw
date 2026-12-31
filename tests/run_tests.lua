@@ -179,7 +179,7 @@ for _, class in ipairs({ "ROGUE", "DRUID", "MAGE" }) do
     Core.S().look = look W.UI.applySettings() W.UI.show(true)
     for _, t in ipairs({ "buffs", "portals", "sentences", "settings" }) do W.UI.selectTab(t) end
     W.UI.pages.buffs.more:Click() W.UI.selectTab("buffs")
-    for _, p in ipairs({ "general", "asking", "small", "ignored", "data" }) do W.Settings.open(p) W.Settings.resetPage(p) end
+    for _, p in ipairs({ "general", "asking", "arrow", "small", "ignored", "data" }) do W.Settings.open(p) W.Settings.resetPage(p) end
   end
   W.Settings.ui.query = "fenster" W.Settings.refresh() ok(W.Settings.ui.resultRows[1]:IsShown(), "settings search") W.Settings.ui.query = nil
 end
@@ -234,6 +234,18 @@ E.fire("PLAYER_REGEN_DISABLED") M.combat = true eq(E.key("1"), "game", "in comba
 M.stack = "ShowUIPanel" E.closeSpecial() ok(Mini.ui.frame:IsShown(), "opening the map keeps the small window") M.stack = nil eq(E.key("ESCAPE"), "window", "Escape works after that") ok(not Mini.ui.frame:IsShown(), "and closes it") eq(E.key("ESCAPE"), "game", "the next Escape is the game's")
 Mini.show(true) Mini.show(false) eq(E.key("ESCAPE"), "game", "closed with the mouse: Escape is free")
 start() people() M.advance(2) Mini.show(false) W.UI.show(true) W.Theme.syncEscape() eq(E.key("ESCAPE"), "window", "big window alone") ok(not W.UI.ui.frame:IsShown(), "closed by Escape")
+-- the arrow's own settings
+start() people() M.advance(2) row("Borin Deepforge").find:Click()
+do local a, S = Mini.ui.arrow, Core.S() local f = a:GetScript("OnUpdate") M.advance(1)
+  for v, w in pairs({ [50] = 42, [100] = 84, [200] = 168 }) do S.arrowSize = v f(a) eq(a.t:GetWidth(), w, "arrow size " .. v) end S.arrowSize = 100
+  local seen, blinks = {}, {} a.t.SetVertexColor = function(_, r, g, b) seen = { r, g, b } end
+  for _, c in ipairs(Mini.COLORS) do S.arrowColor = c[1] f(a) local want = c[3] or W.Theme.classColor("PALADIN") ok(seen[1] == want[1] and seen[2] == want[2] and seen[3] == want[3], "arrow colour " .. c[1]) end
+  for _, o in ipairs(Mini.FLASHES) do S.arrowFlash = o[1] local lo, hi = 9, -9 local al, gl a.SetAlpha = function(_, v) al = v end a.glow.SetAlpha = function(_, v) gl = v end
+    for _ = 1, 60 do M.advance(0.03) f(a) lo, hi = math.min(lo, gl), math.max(hi, gl) if al < 1 then blinks[o[1]] = true end end
+    eq(a.glow:IsShown(), o[1] ~= "none", "light " .. o[1]) ok((hi - lo > 0.3) == (o[1] == "pulse" or o[1] == "flash" or o[1] == "none"), "light changes: " .. o[1]) end
+  ok(blinks.blink and not (blinks.none or blinks.steady or blinks.pulse or blinks.flash), "only the blinking arrow blinks") S.arrowColor, S.arrowFlash = "gone", "gone" f(a) ok(true, "unknown values do no harm")
+  W.UI.show(true) W.Settings.open("arrow") ok(W.Settings.ui.contents.arrow.preview, "preview") W.Settings.resetPage("arrow") eq(S.arrowColor .. S.arrowFlash .. S.arrowSize, "goldpulse100", "reset")
+end
 -- tip: only the amount, only on portals
 start() for _, k in ipairs({ "30s", "40s", "50s", "60s", "70s", "80s", "90s", "1g", "2g", "3g" }) do Core.S().tip = k
   for _, lang in ipairs({ "en", "de" }) do local s, found = Core.sentence(lang, "stormwind", "Kira Stonewell") for _, x in ipairs(W.TEMPLATES[lang].stormwind) do if x:gsub("{name}", "Kira") .. " " .. k == s then found = true end end ok(found, "tip " .. k .. " " .. lang) end end

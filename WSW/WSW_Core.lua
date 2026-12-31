@@ -126,6 +126,7 @@ Core.DEFAULTS = {
   miniScale = 100,
   miniEscape = true,      -- Escape closes the small window
   arrow = true,           -- the arrow over the player you ask
+  arrowSize = 100, arrowFlash = "pulse", arrowColor = "gold",   -- how it looks, see Mini.FLASHES and Mini.COLORS
   thanks = true,
   tip = "off",            -- the tip offered in a portal whisper
   miniTab = "buffs",

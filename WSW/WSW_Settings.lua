@@ -11,6 +11,7 @@ local TREE_W = 186
 local PAGES = {
   { key = "general", name = "General", desc = "Language, look and the minimap button." },
   { key = "asking", name = "Asking", desc = "How WSW talks to other players." },
+  { key = "arrow", name = "Arrow", desc = "The arrow that shows you where a player is. Only you see it." },
   { key = "small", name = "Small window", desc = "When the small window opens and how big it is." },
   { key = "ignored", name = "Ignored players", desc = "WSW does not show or ask these players. They can still whisper you." },
   { key = "data", name = "Data and help", desc = "Sample data, version and links." },
@@ -21,7 +22,8 @@ for _, p in ipairs(PAGES) do p.title = p.name BY[p.key] = p end
 -- which settings each page resets ("Reset this page")
 local RESET = {
   general = { "look", "uiScale", "minimap", "minimapAngle" },
-  asking = { "thanks", "arrow" },
+  asking = { "thanks" },
+  arrow = { "arrow", "arrowSize", "arrowFlash", "arrowColor" },
   small = { "open", "miniScale", "miniEscape" },
 }
 
@@ -105,7 +107,6 @@ function build.asking(c)
   askToggle("en", "Ask in English", "Shows Ask EN, the English sentences and English thanks.")
   askToggle("de", "Ask in German", "Shows Ask DE, the German sentences and German thanks.")
   toggleRow(c, "Say thanks", "Thanks a player you asked, a few seconds after the buff or portal.", "thanks")
-  toggleRow(c, "Arrow over the player", "Shows an arrow over the player you just asked. Only you see it.", "arrow")
   local key = T.text(c, 12, "gold", "RIGHT")
   row(c, "Key for Ask next", "Set it in the game menu: Options, Keybindings, WSW.", key)
   c:OnRefresh(function()
@@ -115,6 +116,43 @@ function build.asking(c)
       if b then k = (k and k .. ", " or "") .. l:upper() .. ": " .. b end
     end
     key:SetText(k or L("Not set"))
+  end)
+end
+
+function build.arrow(c)
+  local WM = WSW.Mini
+  local shown
+  local function replay() if shown then shown.from = GetTime() end changed() end
+  toggleRow(c, "Arrow when you ask", "Off: the arrow only comes when you click a player's class icon.", "arrow")
+  local size = T.slider(c, 160, 50, 200, 10, percent, function(v) S().arrowSize = v changed() end)
+  row(c, "Arrow size", "How big the arrow is.", size)
+  local flash = T.dropdown(c, 170, {}, function(_, k) S().arrowFlash = k replay() end)
+  row(c, "Light and flashing", "The light behind the arrow, or an arrow that blinks.", flash)
+  local color = T.dropdown(c, 170, {}, function(_, k) S().arrowColor = k replay() end)
+  row(c, "Arrow colour", "The colour of the arrow and its light.", color)
+  -- the preview: the real arrow at half size, in its own box so that it never covers a row
+  local box = CreateFrame("Frame", nil, c)
+  box:SetSize(170, 150)
+  if box.SetClipsChildren then box:SetClipsChildren(true) end
+  box.bg = box:CreateTexture(nil, "BACKGROUND")
+  box.bg:SetAllPoints()
+  T.paint(function() T.solid(box.bg, "well") end)
+  shown = WM.newArrow(box)
+  c.preview = shown
+  shown:SetScale(0.5)
+  shown.from = 0
+  shown:SetPoint("BOTTOM", box, "BOTTOM", 0, 70)
+  local _, class = UnitClass("player")
+  shown:SetScript("OnUpdate", function(self) WM.drawArrow(self, class) end)
+  row(c, "Preview", "Your arrow at half size. For the class colour you see your own class here.", box, 162)
+  c:OnRefresh(function()
+    local f, k = {}, {}
+    for i, o in ipairs(WM.FLASHES) do f[i] = { o[1], L(o[2]) } end
+    for i, o in ipairs(WM.COLORS) do k[i] = { o[1], T.color(L(o[2]), o[3] or T.classColor(class)) } end
+    flash:SetOptions(f) flash:SetKey(S().arrowFlash)
+    color:SetOptions(k) color:SetKey(S().arrowColor)
+    size:Set(S().arrowSize)
+    WM.drawArrow(shown, class)
   end)
 end
 

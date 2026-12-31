@@ -31,19 +31,60 @@ function Mini.placeArrow()
   a:Show()
 end
 
--- it drops down big, then bounces, with a pulsing gold light behind it
-local function moveArrow(a)
-  local t = GetTime()
-  if t > a.till then a.name = nil a:Hide() return end
+-- colours and lights to choose from in Settings, Arrow
+Mini.COLORS = {
+  { "gold", "Gold", { 1, 0.84, 0 } }, { "red", "Red", { 1, 0.16, 0.12 } }, { "orange", "Orange", { 1, 0.5, 0.05 } },
+  { "green", "Green", { 0.2, 1, 0.25 } }, { "cyan", "Light blue", { 0.2, 0.9, 1 } }, { "blue", "Blue", { 0.25, 0.45, 1 } },
+  { "purple", "Purple", { 0.7, 0.3, 1 } }, { "pink", "Pink", { 1, 0.35, 0.8 } }, { "white", "White", { 1, 1, 1 } },
+  { "class", "Class of the player" },
+}
+Mini.FLASHES = { { "none", "No light" }, { "steady", "Steady light" }, { "pulse", "Slow pulse" }, { "flash", "Fast flash" }, { "blink", "Blinking arrow" } }
+function Mini.arrowColor(class)
+  local key = Core.S().arrowColor
+  if key == "class" then return T.classColor(class) end
+  for _, c in ipairs(Mini.COLORS) do if c[1] == key then return c[3] end end
+  return Mini.COLORS[1][3]
+end
+
+function Mini.newArrow(parent)
+  local a = CreateFrame("Frame", nil, parent)
+  a:SetSize(ARROW, ARROW)
+  a.glow = a:CreateTexture(nil, "BACKGROUND")
+  a.glow:SetTexture(T.MEDIA .. "glow")
+  a.glow:SetBlendMode("ADD")
+  a.t = a:CreateTexture(nil, "ARTWORK")          -- the arrow in grey, takes the colour
+  a.t:SetTexture(T.MEDIA .. "arrow")
+  a.edge = a:CreateTexture(nil, "OVERLAY")       -- its white and black outline
+  a.edge:SetTexture(T.MEDIA .. "arrow-edge")
+  a.edge:SetAllPoints(a.t)
+  return a
+end
+
+-- one moment of the arrow: it drops down big, then bounces, with a light behind it
+function Mini.drawArrow(a, class)
+  local s, t = Core.S(), GetTime()
+  local scale, flash = math.max(0.5, math.min(2, (tonumber(s.arrowSize) or 100) / 100)), s.arrowFlash
   local land = math.min(1, math.max(0, (t - a.from) / LANDING))
-  local size = ARROW * (1 + 1.2 * (1 - land) ^ 2)
-  local pulse = 0.5 + 0.5 * math.sin(t * 7)
-  local y = 70 * (1 - land) ^ 2 + 16 * math.abs(math.sin(t * 4.5))
+  local size = ARROW * scale * (1 + 1.2 * (1 - land) ^ 2)
+  local y = 70 * (1 - land) ^ 2 + 16 * scale * math.abs(math.sin(t * 4.5))
+  local c = Mini.arrowColor(class)
+  local light = 0.5 + 0.5 * math.sin(t * 7)                                            -- "pulse"
+  if flash == "flash" then light = (t * 2.5) % 1 < 0.5 and 1 or 0
+  elseif flash == "steady" or flash == "blink" then light = 0.6 end
   a.t:SetSize(size, size)
-  a.t:SetPoint("BOTTOM", 0, y)
+  a.t:SetPoint("BOTTOM", a, "BOTTOM", 0, y)
+  a.t:SetVertexColor(c[1], c[2], c[3])
+  a.glow:SetShown(flash ~= "none")
   a.glow:SetPoint("CENTER", a, "BOTTOM", 0, y + size / 2)
-  a.glow:SetSize(GLOW * (0.85 + 0.3 * pulse), GLOW * (0.85 + 0.3 * pulse))
-  a.glow:SetAlpha(0.45 + 0.5 * pulse)
+  a.glow:SetSize(GLOW * scale * (0.85 + 0.3 * light), GLOW * scale * (0.85 + 0.3 * light))
+  a.glow:SetVertexColor(c[1], c[2], c[3])
+  a.glow:SetAlpha(flash == "flash" and light or 0.45 + 0.5 * light)
+  a:SetAlpha(flash == "blink" and land == 1 and (t * 2) % 1 >= 0.6 and 0.12 or 1)
+end
+
+local function moveArrow(a)
+  if GetTime() > a.till then a.name = nil a:Hide() return end
+  Mini.drawArrow(a, a.class)
 end
 
 -- always = also when the arrow is switched off in the settings (a click on the class icon asks for it)
@@ -51,20 +92,14 @@ function Mini.markPlayer(name, always)
   if not always and not Core.S().arrow then return end
   local a = ui.arrow
   if not a then
-    a = CreateFrame("Frame", nil, UIParent)
-    a:SetSize(ARROW, ARROW)
+    a = Mini.newArrow(UIParent)
     a:SetFrameStrata("LOW")   -- behind the windows, so it never covers a button
     a:Hide()
-    a.glow = a:CreateTexture(nil, "BACKGROUND")
-    a.glow:SetTexture(T.MEDIA .. "glow")
-    a.glow:SetBlendMode("ADD")
-    a.glow:SetVertexColor(1, 0.75, 0.1)
-    a.t = a:CreateTexture(nil, "OVERLAY")
-    a.t:SetTexture(T.MEDIA .. "arrow")
     a:SetScript("OnUpdate", moveArrow)
     ui.arrow = a
   end
   a.name, a.till, a.from = name, GetTime() + 20, GetTime()
+  a.class = Core.seen[name] and Core.seen[name].class or Core.asked()[name] and Core.asked()[name].class
   moveArrow(a)
   Mini.placeArrow()
   return a:IsShown()

@@ -25,13 +25,14 @@ def gear(S):
     d.ellipse([c - s * .33, c - s * .33, c + s * .33, c + s * .33], fill="white")
     d.ellipse([c - s * .14, c - s * .14, c + s * .14, c + s * .14], fill=(0, 0, 0, 0))
     return im.resize((S, S), Image.LANCZOS)
-def arrow(S):
+def arrow(S, edge):
+    """the fill in grey (the game colours it), or only the white and black outline"""
     s = S * 4; im = Image.new("RGBA", (s, s)); d = ImageDraw.Draw(im)
-    pts = [(.36, .08), (.64, .08), (.64, .48), (.88, .48), (.5, .94), (.12, .48), (.36, .48)]
-    d.polygon([(x * s, y * s) for x, y in pts], fill=(255, 214, 0, 255))
-    d.polygon([(.40 * s, .12 * s), (.5 * s, .12 * s), (.5 * s, .87 * s), (.19 * s, .52 * s), (.40 * s, .52 * s)], fill=(255, 238, 110, 255))   # light side
-    edge = [(x * s, y * s) for x, y in pts + pts[:2]]
-    d.line(edge, fill=(30, 18, 2, 255), width=s // 14, joint="curve"); d.line(edge, fill=(255, 255, 255, 255), width=s // 40, joint="curve")
+    pts = [(x * s, y * s) for x, y in [(.36, .08), (.64, .08), (.64, .48), (.88, .48), (.5, .94), (.12, .48), (.36, .48)]]
+    if edge:
+        d.line(pts + pts[:2], fill=(30, 18, 2, 255), width=s // 14, joint="curve"); d.line(pts + pts[:2], fill=(255, 255, 255, 255), width=s // 40, joint="curve")
+    else:
+        d.polygon(pts, fill=(205, 205, 205, 255)); d.polygon([(.36 * s, .08 * s), (.5 * s, .08 * s), (.5 * s, .94 * s), (.12 * s, .48 * s), (.36 * s, .48 * s)], fill=(255, 255, 255, 255))
     return im.resize((S, S), Image.LANCZOS)
 def glow(S):
     im = Image.new("RGBA", (S, S)); c = (S - 1) / 2
@@ -40,5 +41,5 @@ def glow(S):
             r = min(1, math.hypot(x - c, y - c) / c); im.putpixel((x, y), (255, 255, 255, int(255 * (1 - r) ** 1.7)))
     return im
 M = R + "/WSW/Media/"; os.makedirs(R + "/docs", exist_ok=True)
-badge(64).save(M + "Icon.tga"); badge(256).save(M + "Logo.tga"); gear(64).save(M + "gear.tga"); arrow(128).save(M + "arrow.tga"); glow(128).save(M + "glow.tga")
+badge(64).save(M + "Icon.tga"); badge(256).save(M + "Logo.tga"); gear(64).save(M + "gear.tga"); arrow(128, False).save(M + "arrow.tga"); arrow(128, True).save(M + "arrow-edge.tga"); glow(128).save(M + "glow.tga")
 badge(256).save(R + "/docs/logo.png"); badge(400).save(R + "/curseforge-avatar.png")
