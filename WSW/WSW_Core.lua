@@ -126,6 +126,7 @@ Core.DEFAULTS = {
   miniEscape = true,      -- Escape closes the small window
   arrow = true,           -- the arrow over the player you ask
   arrowSize = 100, arrowFlash = "pulse", arrowColor = "gold",   -- how it looks, see Mini.FLASHES and Mini.COLORS
+  minLevel = 1,           -- only players from this level on are asked for buffs, 1 = everybody
   thanks = true,
   tip = "off",            -- the tip offered in a portal whisper
   miniTab = "buffs",
@@ -491,7 +492,24 @@ end
 -- Who to ask for what
 ----------------------------------------------------------------------------------------------------
 
-local function canGive(p, b) return p.class == b.class and (p.level <= 0 or p.level >= b.min) end
+-- the lowest level you want to ask for buffs (Settings, Asking). A player whose level the game hides ("??") is at least 10 above you
+local function highEnough(level)
+  local min = tonumber(Core.S().minLevel) or 1
+  if min <= 1 then return true end
+  if level < 0 then level = (Num(call(UnitLevel, "player")) or 0) + 10 end
+  return level >= min
+end
+local function hasSpell(p, b) return p.class == b.class and (p.level <= 0 or p.level >= b.min) end
+local function canGive(p, b) return hasSpell(p, b) and highEnough(p.level) end
+-- is somebody near you left out only because of that level?
+function Core.tooLowNear()
+  for _, b in ipairs(Core.missing()) do
+    for name, p in pairs(Core.seen) do
+      if hasSpell(p, b) and not highEnough(p.level) and not Core.askRec(name, "buffs") and not Core.isIgnored(name) then return true end
+    end
+  end
+  return false
+end
 
 -- Candidates for buffs: { name, class, key }, the next one to ask first. Each player gets one buff to be asked for.
 -- Buffs already asked for go to the end of a player's options, so a second paladin is asked for the other blessing.

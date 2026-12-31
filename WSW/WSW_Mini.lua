@@ -468,7 +468,8 @@ function Mini.refresh(auto)
   ui.empty:SetShown(none or not names)
   ui.names:SetShown(not names)
   if none or not names then
-    ui.empty:SetText(names and L("Nobody near you can give you these right now. WSW keeps looking.")
+    ui.empty:SetText(names and Core.tooLowNear() and L("Only players below level %d can give you these right now. You set this level in Settings, Asking.", Core.S().minLevel)
+      or names and L("Nobody near you can give you these right now. WSW keeps looking.")
       or L("WSW finds players by the names over their heads. They are switched off."))
     ui.empty:ClearAllPoints() ui.empty:SetPoint("TOPLEFT", 12, -y - 4)
     y = y + 42

@@ -22,7 +22,7 @@ for _, p in ipairs(PAGES) do p.title = p.name BY[p.key] = p end
 -- which settings each page resets ("Reset this page")
 local RESET = {
   general = { "look", "uiScale", "minimap", "minimapAngle" },
-  asking = { "thanks" },
+  asking = { "minLevel", "thanks" },
   arrow = { "arrow", "arrowSize", "arrowFlash", "arrowColor" },
   small = { "open", "miniScale", "miniEscape" },
 }
@@ -106,6 +106,9 @@ function build.asking(c)
   end
   askToggle("en", "Ask in English", "Shows Ask EN, the English sentences and English thanks.")
   askToggle("de", "Ask in German", "Shows Ask DE, the German sentences and German thanks.")
+  local level = T.slider(c, 200, 1, 60, 1, function(v) return v <= 1 and L("All") or v >= 60 and "60" or v .. "+" end, function(v) S().minLevel = v changed() end)
+  row(c, "Lowest level for buffs", "WSW asks nobody below this level for buffs. Not for portals.", level)
+  c:OnRefresh(function() level:Set(tonumber(S().minLevel) or 1) end)
   toggleRow(c, "Say thanks", "Thanks a player you asked, a few seconds after the buff or portal.", "thanks")
   local key = T.text(c, 12, "gold", "RIGHT")
   row(c, "Key for Ask next", "Set it in the game menu: Options, Keybindings, WSW.", key)

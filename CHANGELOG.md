@@ -10,7 +10,7 @@ First version.
 * The arrow is big, drops onto the player and bounces for 20 seconds. In Settings, Arrow, you choose its size (50 to 200%), its colour (9 colours or the player's class) and its light (none, steady, pulse, flash or a blinking arrow), with a preview and a button that tests it on your current target.
 * Click a player's class icon to only find them: target and arrow, no whisper.
 * **Ask next** does the same for the next player in the list. You can put it on a key.
-* Every row shows the player's level.
+* Every row shows the player's level. In Settings, Asking, you choose the lowest level WSW asks for buffs, for example only level 60.
 * Asked players turn grey and move down. The row shows when they reply and when they buff you.
 * Everybody is asked only once per hour. This is remembered after a relog.
 * The small x hides a player for 1 hour. Right-click it for today or always. This is only inside WSW and never touches the game's ignore list. Settings, Hidden players shows them all.

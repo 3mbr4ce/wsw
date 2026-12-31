@@ -246,6 +246,15 @@ do local a, S = Mini.ui.arrow, Core.S() local f = a:GetScript("OnUpdate") M.adva
   ok(blinks.blink and not (blinks.none or blinks.steady or blinks.pulse or blinks.flash), "only the blinking arrow blinks") S.arrowColor, S.arrowFlash = "gone", "gone" f(a) ok(true, "unknown values do no harm")
   W.UI.show(true) W.Settings.open("arrow") ok(W.Settings.ui.contents.arrow.preview, "preview") W.Settings.resetPage("arrow") eq(S.arrowColor .. S.arrowFlash .. S.arrowSize, "goldpulse100", "reset")
 end
+-- the lowest level to ask
+start() unit("nameplate1", "Low", "Druid", "DRUID", 40) unit("nameplate2", "High", "Druid", "DRUID", 60) unit("nameplate3", "Mid", "Mage", "MAGE", 45) unit("nameplate4", "Top", "Mage", "MAGE", 60) M.advance(2)
+ok(row("Low Druid") and row("High Druid"), "level 1: everybody") eq(#Core.mages("stormwind"), 2, "both mages")
+Core.S().minLevel = 60 W.UI.applySettings() ok(not row("Low Druid") and row("High Druid"), "only level 60") eq(#Core.mages("stormwind"), 2, "portals are not touched") ok(not Core.giversText(Core.BUFF.motw):find("Low"), "not named as a giver")
+Mini.ui.next.en:Click() M.advance(1) eq(#E.whispers, 1, "one ask") Mini.ui.next.en:Click() eq(E.whispers[1].to .. #E.whispers, "High Druid1", "Ask next never takes the low one")
+Core.S().minLevel = 40 W.UI.applySettings() ok(row("Low Druid"), "exactly the level is enough") Core.S().minLevel = 41 W.UI.applySettings() ok(not row("Low Druid"), "one below is not")
+start() unit("nameplate1", "Low", "Druid", "DRUID", 40) unit("nameplate2", "Hidden", "Level", "DRUID", -1) Core.S().minLevel = 60 Mini.show(true) M.advance(2) ok(not row("Low Druid") and not row("Hidden Level"), "unknown level: not taken for a 60") ok(Mini.ui.empty:IsShown() and Mini.ui.empty:GetText():find("below level 60"), "the window says why")
+Core.S().minLevel = 35 W.UI.applySettings() ok(row("Hidden Level"), "level 30 sees ??: that is 40 or more")
+W.UI.show(true) W.Settings.open("asking") W.Settings.resetPage("asking") eq(Core.S().minLevel, 1, "reset: everybody")
 -- the arrow test on the current target
 start() people() M.advance(2) W.UI.show(true) W.Settings.open("arrow") E.chat = {} Mini.testArrow() ok(E.chat[1] and E.chat[1]:find("Target somebody first"), "test without a target")
 Core.S().arrow = false E.units.target = { name = "Hogger", level = 11 } Mini.testArrow() ok(Mini.ui.arrow:IsShown(), "test arrow on a creature, even with the arrow off") eq(#E.whispers, 0, "test whispers nothing")
