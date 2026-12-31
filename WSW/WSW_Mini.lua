@@ -1,5 +1,5 @@
--- WSW: Whisper Some Wishes - the small window: two tabs (Buffs, Portals), one row per player, "Ask next" and "Ask
--- everyone", and the arrow over the player you ask. The Ask buttons are the game's own secure buttons, because only
+-- WSW: Whisper Some Wishes - the small window: two tabs (Buffs, Portals), one row per player, "Ask next",
+-- and the arrow over the player you ask. The Ask buttons are the game's own secure buttons, because only
 -- a real click may target a player. Such buttons cannot change during a fight, so the window is closed in combat.
 local ADDON, WSW = ...
 local Core, T = WSW.Core, WSW.Theme
@@ -311,16 +311,10 @@ function Mini.create()
 
   -- the footer. The two "Ask next" buttons have names, because the key bindings click them (also while hidden)
   ui.nextLabel = T.text(f, 13, "ink")
-  ui.allLabel = T.text(f, 13, "ink")
   ui.next = { en = secureAsk(f, "WSWAskNextEN", 58, 24, "go"), de = secureAsk(f, "WSWAskNextDE", 58, 24, "go") }
-  ui.all = {}
   for _, lang in ipairs({ "en", "de" }) do
     ui.next[lang].lang = lang
-    local b = T.button(f, "", 58, 24, "btn")
-    b.onClick = function() Core.askEveryone(lang) end
-    ui.all[lang] = b
     T.tip(ui.next[lang], function() return L("Ask next"), L("Targets the next player, shows an arrow over them and whispers. You can set a key for this in the game's key bindings.") end)
-    T.tip(b, function() return L("Ask everyone"), L("One whisper to every player in this list, one per second.") end)
   end
   ui.search = T.button(f, "", nil, 24, "go")
   ui.search.onClick = function() Core.searchCity() end
@@ -488,33 +482,28 @@ function Mini.refresh(auto)
   local foot = tab == "buffs" and #cands > 0
   local two = #langs == 2
   ui.nextLabel:SetShown(foot and two)
-  ui.allLabel:SetShown(foot and two)
-  for i, lang in ipairs({ "en", "de" }) do ui.next[lang]:SetShown(false) ui.all[lang]:SetShown(false) end
+  for _, lang in ipairs({ "en", "de" }) do ui.next[lang]:SetShown(false) end
   if foot then
     y = y + 9
     for i, lang in ipairs(langs) do
-      local n, a = ui.next[lang], ui.all[lang]
-      n:ClearAllPoints() a:ClearAllPoints()
+      local n = ui.next[lang]
+      n:ClearAllPoints()
       if two then
-        n:SetSize(58, 24) a:SetSize(58, 24)
-        n:SetLabel(LABEL[lang]) a:SetLabel(LABEL[lang])
+        n:SetSize(58, 24)
+        n:SetLabel(LABEL[lang])
         n:SetPoint("TOPRIGHT", ui.frame, "TOPRIGHT", -11 - (2 - i) * 64, -y)
-        a:SetPoint("TOPRIGHT", ui.frame, "TOPRIGHT", -11 - (2 - i) * 64, -y - 30)
       else
-        n:SetSize(170, 26) a:SetSize(Mini.W - 24 - 170 - 8, 26)
-        n:SetLabel(L("Ask next")) a:SetLabel(L("Ask everyone (%d)", #cands))
+        n:SetSize(Mini.W - 24, 26)
+        n:SetLabel(L("Ask next"))
         n:SetPoint("TOPLEFT", 12, -y)
-        a:SetPoint("TOPRIGHT", ui.frame, "TOPRIGHT", -12, -y)
       end
-      a:SetEnabledLook(not Core.asking())
-      n:Show() a:Show()
+      n:Show()
     end
     if two then
-      ui.nextLabel:SetText(L("Ask next")) ui.allLabel:SetText(L("Ask everyone (%d)", #cands))
+      ui.nextLabel:SetText(L("Ask next"))
       ui.nextLabel:ClearAllPoints() ui.nextLabel:SetPoint("TOPLEFT", 12, -y - 6)
-      ui.allLabel:ClearAllPoints() ui.allLabel:SetPoint("TOPLEFT", 12, -y - 36)
-      y = y + 63
-    else y = y + 35 end
+    end
+    y = y + (two and 33 or 35)
   end
   ui.search:SetShown(tab == "portals")
   if tab == "portals" then

@@ -11,7 +11,7 @@
 ## Features
 
 * **Small window**: opens by itself when somebody near you can help, and closes when you have everything.
-* **One click**: targets the player, shows an arrow over them that only you see, and whispers. **Ask next** goes through the players one by one and can be put on a key. **Ask everyone** whispers to each of them once. Click a player's class icon to only find them, without a whisper.
+* **One click**: targets the player, shows an arrow over them that only you see, and whispers. **Ask next** goes through the players one by one and can be put on a key. Click a player's class icon to only find them, without a whisper.
 * **Nobody gets spammed**: every player is asked once per hour, also after a relog. You see who was asked, who replied and who buffed you. Every row shows the player's level.
 * **Your class**: WSW switches on the buffs your class needs. You can change all 16 of them for each character.
 

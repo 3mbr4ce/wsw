@@ -16,7 +16,6 @@ Core.ROW_GAVE = 10         -- "Gave you Kings" stays for 10 seconds
 Core.GRACE = 6             -- seconds a player stays listed after the game lost sight of them
 Core.DUE = 600             -- a one-hour buff counts as missing when 10 minutes are left
 Core.GIVE_WINDOW = 900     -- a buff this long after asking still counts as the answer
-Core.EVERYONE_GAP = 1      -- seconds between two whispers of "Ask everyone"
 
 ----------------------------------------------------------------------------------------------------
 -- Safe calls. The client may hand out "secret" values: never compare or save those.
@@ -675,27 +674,6 @@ function Core.ask(name, key, lang)
   Core.changed()
   return true
 end
-
--- one whisper each to everyone on the list, a second apart
-local queue
-function Core.askEveryone(lang)
-  if queue then return 0 end
-  local list = Core.buffCandidates()
-  if #list == 0 then return 0 end
-  queue = list
-  local i = 0
-  local function step()
-    i = i + 1
-    local c = queue and queue[i]
-    if not c then queue = nil Core.changed() return end
-    if Core.chatBlocked() then queue = nil return end
-    if not Core.wants(c.key) or Core.isMissing(c.key) then Core.ask(c.name, c.key, lang) end
-    C_Timer.After(Core.EVERYONE_GAP, step)
-  end
-  step()
-  return #list
-end
-function Core.asking() return queue ~= nil end
 
 local function thank(name, rec)
   if rec.thanked then return end

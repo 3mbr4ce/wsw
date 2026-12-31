@@ -122,9 +122,9 @@ E.WSWAskNextDE:Click() eq(#E.whispers, 3, "Ask next DE") Core.setAsk("de", false
 ok(not Core.setAsk("en", false) and Core.S().askEN, "one language stays on")
 Core.S().lang = "de" Core.setAsk("de", true) Mini.refresh() r = row("Maela Dawnford") or row("Borin Deepforge") eq(r.ask[1].label:GetText(), "Frag DE", "German window: Frag DE first")
 
--- Ask everyone
-start() people() M.advance(2) Mini.ui.all.en:Click() eq(#E.whispers, 1, "everyone: starts at once") M.advance(5) eq(#E.whispers, 4, "everyone: one each")
-local seen, dup = {}, false for _, w in ipairs(E.whispers) do if seen[w.to] then dup = true end seen[w.to] = true end ok(not dup, "nobody twice") eq(#E.targets, 0, "everyone: no targeting")
+-- one click asks one player, never more
+start() people() M.advance(2) ok(not Mini.ui.all and not Core.askEveryone, "no button that asks everybody") Mini.ui.next.en:Click() M.advance(20) local to = {} for _, w in ipairs(E.whispers) do to[w.to] = true end
+local n = 0 for _ in pairs(to) do n = n + 1 end eq(n, 1, "Ask next asks exactly one player")
 
 -- hide players
 start() people() M.advance(2) row("Kira Stonewell").x:Click() ok(not row("Kira Stonewell"), "x hides") M.advance(3590) ok(not row("Kira Stonewell"), "still hidden") M.advance(20) ok(row("Kira Stonewell"), "back after an hour")

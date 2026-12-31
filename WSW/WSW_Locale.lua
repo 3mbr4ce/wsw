@@ -19,8 +19,7 @@ local DE = {
 
   -- the small window
   ["Buffs"] = "Buffs", ["Portals"] = "Portale", ["Sentences"] = "Sätze", ["Settings"] = "Einstellungen",
-  ["Ask"] = "Frag", ["Ask|one"] = "Fragen", ["Ask next"] = "Nächsten fragen", ["Ask everyone"] = "Alle fragen",
-  ["Ask everyone (%d)"] = "Alle fragen (%d)",
+  ["Ask"] = "Frag", ["Ask|one"] = "Fragen", ["Ask next"] = "Nächsten fragen",
   ["1 buff missing"] = "1 Buff fehlt", ["1 buff missing: %s"] = "1 Buff fehlt: %s", ["%d buffs missing"] = "%d Buffs fehlen",
   ["You have all your buffs."] = "Du hast alle deine Buffs.",
   ["Where do you want to go?"] = "Wo willst du hin?",
@@ -44,7 +43,6 @@ local DE = {
   ["Close"] = "Schließen", ["Open it again with /wsw or the minimap button."] = "Mit /wsw oder dem Minikarten-Knopf öffnest du es wieder.",
   ["Buffs, sentences and settings"] = "Buffs, Sätze und Einstellungen", ["Opens the big WSW window."] = "Öffnet das große WSW-Fenster.",
   ["Targets the next player, shows an arrow over them and whispers. You can set a key for this in the game's key bindings."] = "Wählt den nächsten Spieler an, zeigt einen Pfeil über ihm und flüstert. In der Tastaturbelegung des Spiels kannst du eine Taste dafür setzen.",
-  ["One whisper to every player in this list, one per second."] = "Ein Flüstern an jeden Spieler in dieser Liste, eins pro Sekunde.",
   ["Looks for mages in your zone with one /who search. The game allows only one every few seconds."] = "Sucht mit einer /who-Anfrage nach Magiern in deinem Gebiet. Das Spiel erlaubt nur alle paar Sekunden eine.",
 
   -- messages
