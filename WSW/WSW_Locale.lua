@@ -87,7 +87,7 @@ local DE = {
   ["Copy from template"] = "Vorlage kopieren", ["Overwrite my sentences?"] = "Meine Sätze überschreiben?",
   ["{name} becomes the first name of the player."] = "{name} wird zum Vornamen des Spielers.",
   ["The template cannot be changed. Copy it to make it your own."] = "Die Vorlage ist fest. Kopiere sie, um sie zu ändern.",
-  ["Welcome to WSW"] = "Willkommen bei WSW", ["How to use WSW"] = "So benutzt du WSW", ["Three quick choices"] = "Drei kurze Fragen",
+  ["Welcome to WSW"] = "Willkommen bei WSW", ["How to use WSW"] = "So benutzt du WSW", ["Four quick choices"] = "Vier kurze Fragen",
   ["1. Go to a city"] = "1. Geh in eine Stadt", ["The small window opens when somebody near you can give you a buff."] = "Das kleine Fenster geht auf, wenn dir jemand in der Nähe einen Buff geben kann.",
   ["2. Click Ask"] = "2. Klick auf Fragen", ["WSW targets the player, shows an arrow over them and whispers for you."] = "WSW wählt den Spieler an, zeigt einen Pfeil über ihm und flüstert für dich.",
   ["3. Get your buff"] = "3. Hol dir deinen Buff", ["You see who replied and who buffed you. WSW says thanks."] = "Du siehst, wer geantwortet und wer dich gebufft hat. WSW bedankt sich.",

@@ -106,7 +106,7 @@ function build.asking(c)
   end
   askToggle("en", "Ask in English", "Shows Ask EN, the English sentences and English thanks.")
   askToggle("de", "Ask in German", "Shows Ask DE, the German sentences and German thanks.")
-  local level = T.slider(c, 200, 1, 60, 1, function(v) return v <= 1 and L("All") or v >= 60 and "60" or v .. "+" end, function(v) S().minLevel = v changed() end)
+  local level = T.slider(c, 200, 1, 60, 1, WSW.UI.levelLabel, function(v) S().minLevel = v changed() end)
   row(c, "Lowest level for buffs", "WSW asks nobody below this level for buffs. Not for portals.", level)
   c:OnRefresh(function() level:Set(tonumber(S().minLevel) or 1) end)
   toggleRow(c, "Say thanks", "Thanks a player you asked, a few seconds after the buff or portal.", "thanks")

@@ -420,7 +420,7 @@ function UI.buildSentences(page)
 end
 
 ----------------------------------------------------------------------------------------------------
--- First start: how WSW works in three steps, three quick choices, and the guided tour
+-- First start: how WSW works in three steps, four quick choices, and the guided tour
 ----------------------------------------------------------------------------------------------------
 
 local HOW = {
@@ -428,6 +428,9 @@ local HOW = {
   { "2. Click Ask", "WSW targets the player, shows an arrow over them and whispers for you." },
   { "3. Get your buff", "You see who replied and who buffed you. WSW says thanks." },
 }
+
+-- the text behind the level slider, here and in Settings
+function UI.levelLabel(v) return v <= 1 and L("All") or v >= 60 and "60" or v .. "+" end
 
 function UI.buildFirst(page)
   page.title, page.desc = T.heading(page, 24)
@@ -438,8 +441,8 @@ function UI.buildFirst(page)
   local cw = math.floor((UI.W - 2 - 80 - 2 * 14) / 3)
   for i = 1, #HOW do
     local c = T.box(page, "well", "line")
-    c:SetSize(cw, 94)
-    c:SetPoint("TOPLEFT", 40 + (i - 1) * (cw + 14), -110)
+    c:SetSize(cw, 78)
+    c:SetPoint("TOPLEFT", 40 + (i - 1) * (cw + 14), -108)
     c.t = T.text(c, 14, "ink")
     c.t:SetPoint("TOPLEFT", 14, -13)
     c.d = T.wrap(T.text(c, 12, "dim"), cw - 28)
@@ -448,22 +451,23 @@ function UI.buildFirst(page)
     page.cards[i] = c
   end
   page.choose = T.text(page, 15, "gold")
-  page.choose:SetPoint("TOPLEFT", 40, -226)
+  page.choose:SetPoint("TOPLEFT", 40, -204)
   page.lang = T.seg(page, { "English", "Deutsch" }, function(i) Core.S().lang = i == 2 and "de" or "en" Core.changed() end)
   page.ask = T.seg(page, { "English", "German", "Both" }, function(i)
     Core.S().askEN, Core.S().askDE = i ~= 2, i ~= 1
     Core.changed()
   end)
+  page.level = T.slider(page, 200, 1, 60, 1, UI.levelLabel, function(v) Core.S().minLevel = v Core.changed() end)
   page.names = T.toggle(page, function(on) Core.setNames(on) page:Refresh() end)
   page.rows = {}
-  for i, ctl in ipairs({ page.lang, page.ask, page.names }) do
-    local r = T.settingRow(page, 700, "", "", ctl, 48)
-    r:SetPoint("TOPLEFT", page, "TOPLEFT", 28, -250 - (i - 1) * 48)
+  for i, ctl in ipairs({ page.lang, page.ask, page.level, page.names }) do
+    local r = T.settingRow(page, 700, "", "", ctl, 46)
+    r:SetPoint("TOPLEFT", page, "TOPLEFT", 28, -228 - (i - 1) * 46)
     r:SetPoint("RIGHT", page, "RIGHT", -28, 0)
     page.rows[i] = r
   end
   page.tour = T.button(page, "", 200, 34, "go")
-  page.tour:SetPoint("TOPLEFT", 40, -414)
+  page.tour:SetPoint("TOPLEFT", 40, -424)
   page.tour.onClick = function() WSW.Tour.start() end
   page.start = T.button(page, "", 200, 34, "btn")
   page.start:SetPoint("LEFT", page.tour, "RIGHT", 12, 0)
@@ -474,20 +478,22 @@ function UI.buildFirst(page)
     WSW.Mini.show(true)
   end
   page.foot = T.text(page, 12, "dim")
-  page.foot:SetPoint("TOPLEFT", 40, -460)
+  page.foot:SetPoint("TOPLEFT", 40, -470)
   function page:Refresh()
     local s = Core.S()
     self.title:SetText(L("Welcome to WSW"))
     self.desc:SetText(L("WSW asks players near you for buffs and portals, so you do not have to type."))
     self.how:SetText(L("How to use WSW"))
     for i, c in ipairs(self.cards) do c.t:SetText(L(HOW[i][1])) c.d:SetText(L(HOW[i][2])) end
-    self.choose:SetText(L("Three quick choices"))
+    self.choose:SetText(L("Four quick choices"))
     self.lang:Set(s.lang == "de" and 2 or 1)
     self.ask:SetLabels({ L("English"), L("German"), L("Both") })
     self.ask:Set(s.askEN and s.askDE and 3 or s.askDE and 2 or 1)
+    self.level:Set(tonumber(s.minLevel) or 1)
     self.names:Set(Core.namesOn())
     local texts = { { "Addon language", "The language of all WSW windows. It does not change your whispers." },
       { "Ask other players in", "The language of your whispers." },
+      { "Lowest level for buffs", "WSW asks nobody below this level for buffs. Not for portals." },
       { "Show player names", "WSW finds players by the names over their heads. Without them it sees only your group and your target." } }
     for i, r in ipairs(self.rows) do r.title:SetText(L(texts[i][1])) r.desc:SetText(L(texts[i][2])) end
     self.tour:SetLabel(L("Start the tour"))
