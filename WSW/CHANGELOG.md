@@ -7,7 +7,7 @@ First version.
 ### Small window
 * Opens by itself when somebody near you can give you a buff you are missing. In a city it stays open until you have them all.
 * **Ask** targets the player, shows an arrow over them that only you see, and whispers.
-* The arrow is big, drops onto the player and bounces for 20 seconds. In Settings, Arrow, you choose its size (50 to 200%), its colour (9 colours or the player's class) and its light (none, steady, pulse, flash or a blinking arrow), with a preview.
+* The arrow is big, drops onto the player and bounces for 20 seconds. In Settings, Arrow, you choose its size (50 to 200%), its colour (9 colours or the player's class) and its light (none, steady, pulse, flash or a blinking arrow), with a preview and a button that tests it on your current target.
 * Click a player's class icon to only find them: target and arrow, no whisper.
 * **Ask next** does the same for the next player in the list. You can put it on a key.
 * **Ask everyone** whispers to each player in the list once, one per second.

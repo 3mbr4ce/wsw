@@ -246,6 +246,13 @@ do local a, S = Mini.ui.arrow, Core.S() local f = a:GetScript("OnUpdate") M.adva
   ok(blinks.blink and not (blinks.none or blinks.steady or blinks.pulse or blinks.flash), "only the blinking arrow blinks") S.arrowColor, S.arrowFlash = "gone", "gone" f(a) ok(true, "unknown values do no harm")
   W.UI.show(true) W.Settings.open("arrow") ok(W.Settings.ui.contents.arrow.preview, "preview") W.Settings.resetPage("arrow") eq(S.arrowColor .. S.arrowFlash .. S.arrowSize, "goldpulse100", "reset")
 end
+-- the arrow test on the current target
+start() people() M.advance(2) W.UI.show(true) W.Settings.open("arrow") E.chat = {} Mini.testArrow() ok(E.chat[1] and E.chat[1]:find("Target somebody first"), "test without a target")
+Core.S().arrow = false E.units.target = { name = "Hogger", level = 11 } Mini.testArrow() ok(Mini.ui.arrow:IsShown(), "test arrow on a creature, even with the arrow off") eq(#E.whispers, 0, "test whispers nothing")
+M.advance(4) Mini.ui.arrow:GetScript("OnUpdate")(Mini.ui.arrow) ok(Mini.ui.arrow:IsShown(), "still there after 4 seconds") M.advance(1.5) Mini.ui.arrow:GetScript("OnUpdate")(Mini.ui.arrow) ok(not Mini.ui.arrow:IsShown(), "gone after 5 seconds")
+Mini.testArrow() E.units.target = nil E.fire("PLAYER_TARGET_CHANGED") ok(not Mini.ui.arrow:IsShown(), "target gone: arrow gone")
+row("Kira Stonewell").find:Click() M.advance(6) Mini.ui.arrow:GetScript("OnUpdate")(Mini.ui.arrow) ok(Mini.ui.arrow:IsShown(), "a normal arrow still stays 20 seconds")
+E.units.target = { name = "Hogger", level = 11 } local gp = E.C_NamePlate.GetNamePlateForUnit E.C_NamePlate.GetNamePlateForUnit = function() end E.chat = {} Mini.testArrow() ok(E.chat[1] and E.chat[1]:find("no nameplate"), "no nameplate: says so") E.C_NamePlate.GetNamePlateForUnit = gp
 -- tip: only the amount, only on portals
 start() for _, k in ipairs({ "30s", "40s", "50s", "60s", "70s", "80s", "90s", "1g", "2g", "3g" }) do Core.S().tip = k
   for _, lang in ipairs({ "en", "de" }) do local s, found = Core.sentence(lang, "stormwind", "Kira Stonewell") for _, x in ipairs(W.TEMPLATES[lang].stormwind) do if x:gsub("{name}", "Kira") .. " " .. k == s then found = true end end ok(found, "tip " .. k .. " " .. lang) end end

@@ -130,6 +130,9 @@ function build.arrow(c)
   row(c, "Light and flashing", "The light behind the arrow, or an arrow that blinks.", flash)
   local color = T.dropdown(c, 170, {}, function(_, k) S().arrowColor = k replay() end)
   row(c, "Arrow colour", "The colour of the arrow and its light.", color)
+  local test = T.button(c, "", nil, 24, "go")
+  test.onClick = function() WM.testArrow() end
+  row(c, "Try it in the game", "Shows the arrow over your target for 5 seconds.", test)
   -- the preview: the real arrow at half size, in its own box so that it never covers a row
   local box = CreateFrame("Frame", nil, c)
   box:SetSize(170, 150)
@@ -152,6 +155,7 @@ function build.arrow(c)
     flash:SetOptions(f) flash:SetKey(S().arrowFlash)
     color:SetOptions(k) color:SetKey(S().arrowColor)
     size:Set(S().arrowSize)
+    test:SetLabel(L("Test Arrow On Current Target"), true)
     WM.drawArrow(shown, class)
   end)
 end

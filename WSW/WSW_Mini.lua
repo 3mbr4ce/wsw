@@ -23,7 +23,7 @@ local ARROW, GLOW, LANDING = 84, 170, 0.4   -- sizes, and the seconds it takes t
 function Mini.placeArrow()
   local a = ui.arrow
   if not a or not a.name then return end
-  local plate = GetTime() < a.till and Core.plateOf(a.name)
+  local plate = GetTime() < a.till and (a.test and Core.targetPlate() or not a.test and Core.plateOf(a.name))
   a:ClearAllPoints()
   if not plate then a:Hide() return end
   a:SetPoint("BOTTOM", plate, "TOP", 0, 4)
@@ -90,6 +90,20 @@ end
 -- always = also when the arrow is switched off in the settings (a click on the class icon asks for it)
 function Mini.markPlayer(name, always)
   if not always and not Core.S().arrow then return end
+  local seen = Core.seen[name] or Core.asked()[name]
+  return Mini.showArrow(name, 20, seen and seen.class)
+end
+
+-- the button in Settings: the arrow on whatever you target (players and creatures), for 5 seconds
+function Mini.testArrow()
+  local name, class = Core.targetName()
+  if not name then WSW.say(L("Target somebody first.")) return end
+  if not Mini.showArrow(name, 5, class, true) then
+    WSW.say(L("Your target has no nameplate right now, and the arrow needs one. Go closer or switch on nameplates."))
+  end
+end
+
+function Mini.showArrow(name, seconds, class, test)
   local a = ui.arrow
   if not a then
     a = Mini.newArrow(UIParent)
@@ -98,8 +112,7 @@ function Mini.markPlayer(name, always)
     a:SetScript("OnUpdate", moveArrow)
     ui.arrow = a
   end
-  a.name, a.till, a.from = name, GetTime() + 20, GetTime()
-  a.class = Core.seen[name] and Core.seen[name].class or Core.asked()[name] and Core.asked()[name].class
+  a.name, a.till, a.from, a.class, a.test = name, GetTime() + seconds, GetTime(), class, test
   moveArrow(a)
   Mini.placeArrow()
   return a:IsShown()

@@ -848,6 +848,14 @@ function Core.plateOf(name)
     if Yes(call(UnitExists, u)) and Core.unitName(u) == name then return call(C_NamePlate.GetNamePlateForUnit, u) end
   end
 end
+-- your target, for the arrow test: a name (or just "target", when the game keeps it secret) and the class
+function Core.targetName()
+  if not Yes(call(UnitExists, "target")) then return nil end
+  return Core.unitName("target") or "target", Str((select(2, call(UnitClass, "target"))))
+end
+function Core.targetPlate()
+  return C_NamePlate and C_NamePlate.GetNamePlateForUnit and call(C_NamePlate.GetNamePlateForUnit, "target") or nil
+end
 
 ----------------------------------------------------------------------------------------------------
 -- Events
@@ -864,7 +872,7 @@ function Core.start()
   Core.frame = f
   for _, e in ipairs({ "UNIT_AURA", "CHAT_MSG_WHISPER", "WHO_LIST_UPDATE", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_DISABLED",
     "PLAYER_REGEN_ENABLED", "PLAYER_UPDATE_RESTING", "ZONE_CHANGED_NEW_AREA", "PLAYER_TALENT_UPDATE", "PLAYER_SPECIALIZATION_CHANGED",
-    "TRAIT_CONFIG_UPDATED", "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED" }) do pcall(f.RegisterEvent, f, e) end
+    "TRAIT_CONFIG_UPDATED", "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "PLAYER_TARGET_CHANGED" }) do pcall(f.RegisterEvent, f, e) end
   f:SetScript("OnEvent", function(_, event, ...)
     if event == "UNIT_AURA" then
       if (...) == "player" and not f.auraSoon then
@@ -886,7 +894,7 @@ function Core.start()
       end)
     elseif event == "PLAYER_REGEN_DISABLED" then WSW.Mini.combat(true)
     elseif event == "PLAYER_REGEN_ENABLED" then Core.scanBuffs() WSW.Mini.combat(false)
-    elseif event == "NAME_PLATE_UNIT_ADDED" or event == "NAME_PLATE_UNIT_REMOVED" then WSW.Mini.placeArrow()
+    elseif event == "NAME_PLATE_UNIT_ADDED" or event == "NAME_PLATE_UNIT_REMOVED" or event == "PLAYER_TARGET_CHANGED" then WSW.Mini.placeArrow()
     else Core.changed() end
   end)
   Core.cleanUp()
