@@ -7,7 +7,7 @@ First version.
 ### First start
 * A welcome page explains WSW in three steps and asks four quick choices: two languages, the lowest level to ask for buffs, and player names.
 * The guided tour shows the most important parts in 8 short steps, with made-up players. You can click everything, and nothing is whispered.
-* See both again in Settings, Data and help, or type /wsw tour.
+* Settings has it all again on the page "How to use WSW". You can also type /wsw tour.
 
 ### Small window
 * Opens by itself when somebody near you can give you a buff you are missing. In a city it stays open until you have them all.

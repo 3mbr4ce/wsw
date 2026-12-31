@@ -73,7 +73,7 @@ local function build()
   ui.close = T.closeButton(b, 20)
   ui.close:SetPoint("TOPRIGHT", -9, -9)
   ui.close.onClick = function() Tour.stop() end
-  T.tip(ui.close, function() return L("End the tour"), L("See it again in Settings, Data and help.") end)
+  T.tip(ui.close, function() return L("End the tour"), L("See it again in Settings, How to use WSW.") end)
   -- the stage: a made-up nameplate with the real arrow, and the whisper that would go out
   local s = T.box(b, "well", "line")
   ui.stage = s

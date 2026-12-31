@@ -93,11 +93,11 @@ local DE = {
   ["3. Get your buff"] = "3. Hol dir deinen Buff", ["You see who replied and who buffed you. WSW says thanks."] = "Du siehst, wer geantwortet und wer dich gebufft hat. WSW bedankt sich.",
   ["Start the tour"] = "Tour starten", ["Skip the tour"] = "Ohne Tour loslegen",
   ["The tour takes a minute and uses made-up players. Nothing is whispered. You can change everything later in Settings."] = "Die Tour dauert eine Minute und zeigt erfundene Spieler. Es wird nichts geflüstert. Alles lässt sich später in den Einstellungen ändern.",
-  ["The welcome page and the guided tour, with made-up players."] = "Die Willkommensseite und die Tour, mit erfundenen Spielern.", ["Show"] = "Zeigen",
+  ["Guided tour"] = "Geführte Tour", ["One minute with made-up players. Nothing is whispered."] = "Eine Minute mit erfundenen Spielern. Es wird nichts geflüstert.",
   ["/wsw tour  the guided tour with made-up players"] = "/wsw tour  die Tour mit erfundenen Spielern",
   -- the guided tour
   ["Tour, step %d of %d"] = "Tour, Schritt %d von %d", ["Next"] = "Weiter", ["Back"] = "Zurück", ["Done"] = "Fertig",
-  ["End the tour"] = "Tour beenden", ["See it again in Settings, Data and help."] = "Du findest sie wieder in den Einstellungen unter Daten und Hilfe.",
+  ["End the tour"] = "Tour beenden", ["See it again in Settings, How to use WSW."] = "Du findest sie wieder in den Einstellungen unter So benutzt du WSW.",
   ["Demo with made-up players. Nothing is whispered."] = "Demo mit erfundenen Spielern. Es wird nichts geflüstert.",
   ["To %s: %s"] = "An %s: %s", ["Found, and nothing whispered."] = "Gefunden, und nichts geflüstert.",
   ["This is the small window"] = "Das ist das kleine Fenster",
@@ -117,7 +117,7 @@ local DE = {
   ["The gear opens the big window: your buffs, your own sentences and all settings. Type /wsw to open the small window any time. Have fun!"] = "Das Zahnrad öffnet das große Fenster: deine Buffs, deine eigenen Sätze und alle Einstellungen. Mit /wsw öffnest du das kleine Fenster jederzeit. Viel Spaß!",
   ["WSW asks players near you for buffs and portals, so you do not have to type."] = "WSW fragt Spieler in deiner Nähe nach Buffs und Portalen, damit du nichts tippen musst.",
   ["Ask other players in"] = "Andere Spieler fragen auf", ["The language of your whispers."] = "Die Sprache deiner Flüsternachrichten.",
-  ["WSW finds players by the names over their heads. Without them it sees only your group and your target."] = "WSW findet Spieler über die Namen über ihren Köpfen. Ohne sie sieht es nur deine Gruppe und dein Ziel.",
+  ["WSW finds players by the names over their heads."] = "WSW findet Spieler über die Namen über ihren Köpfen.",
   ["Click: small window. Right-click: big window. Drag: move the button."] = "Klick: kleines Fenster. Rechtsklick: großes Fenster. Ziehen: Knopf verschieben.",
 
   -- settings

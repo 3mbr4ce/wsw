@@ -9,6 +9,7 @@ WSW.Settings = Settings
 local TREE_W = 186
 
 local PAGES = {
+  { key = "howto", name = "How to use WSW", desc = "WSW asks players near you for buffs and portals, so you do not have to type." },
   { key = "general", name = "General", desc = "Language, look and the minimap button." },
   { key = "asking", name = "Asking", desc = "How WSW talks to other players." },
   { key = "arrow", name = "Arrow", desc = "The arrow that shows you where a player is. Only you see it." },
@@ -78,6 +79,29 @@ end
 local build = {}
 
 local function percent(v) return v .. "%" end
+
+-- the welcome page as a settings page: how it works, the tour and the quick choices
+function build.howto(c)
+  local cards = WSW.UI.howCards(c, 672, 94)
+  for _, k in ipairs(cards) do k:SetPoint("TOPLEFT", c, "TOPLEFT", 12 + k.x, 0) end
+  c.y = 104
+  local tour = T.button(c, "", nil, 28, "go")
+  tour.onClick = function() WSW.Tour.start() end
+  c.tour = tour
+  row(c, "Guided tour", "One minute with made-up players. Nothing is whispered.", tour, 50)
+  local head = CreateFrame("Frame", nil, c)
+  head.t = T.text(head, 15, "gold")
+  head.t:SetPoint("BOTTOMLEFT", 12, 4)
+  c:Add(head, 38)
+  local quick = WSW.UI.quickChoices(c, 46)
+  c.quick = quick
+  for _, r in ipairs(quick.rows) do r.noSearch = true c:Add(r, 46) end      -- the search finds them on their own pages
+  c:OnRefresh(function()
+    cards.Refresh() quick.Refresh()
+    head.t:SetText(L("Four quick choices"))
+    tour:SetLabel(L("Start the tour"), true)
+  end)
+end
 
 function build.general(c)
   local lang = T.seg(c, { "English", "Deutsch" }, function(i) S().lang = i == 2 and "de" or "en" changed() end)
@@ -248,9 +272,6 @@ function build.ignored(c)
 end
 
 function build.data(c)
-  local how = T.button(c, "", nil, 24, "go")
-  how.onClick = function() WSW.UI.startFirst() end
-  row(c, "How to use WSW", "The welcome page and the guided tour, with made-up players.", how)
   local demo = T.toggle(c, function(on)
     Core.setDemo(on)
     if on then WSW.Mini.show(true) end
@@ -265,7 +286,6 @@ function build.data(c)
   row(c, "About WSW", function() return L("Version %s, links.", WSW.VERSION) end, about)
   c:OnRefresh(function()
     demo:Set(Core.demo ~= nil)
-    how:SetLabel(L("Show"), true)
     del:SetLabel(del.sure and L("Yes, delete all") or L("Delete"), true)
     about:SetLabel(L("Open"), true)
   end)
@@ -382,7 +402,7 @@ local function search(q)
     local c = content(p.key)
     c:Refresh()
     for _, r in ipairs(c.rows) do
-      local text = r.title and r.title:GetText()
+      local text = not r.noSearch and r.title and r.title:GetText()
       if text and text:lower():find(q, 1, true) then
         hits[#hits + 1] = { page = p, title = r.title:GetText(),
           desc = r.desc:GetText() }

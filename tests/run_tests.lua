@@ -179,7 +179,7 @@ for _, class in ipairs({ "ROGUE", "DRUID", "MAGE" }) do
     Core.S().look = look W.UI.applySettings() W.UI.show(true)
     for _, t in ipairs({ "buffs", "portals", "sentences", "settings" }) do W.UI.selectTab(t) end
     W.UI.pages.buffs.more:Click() W.UI.selectTab("buffs")
-    for _, p in ipairs({ "general", "asking", "arrow", "small", "ignored", "data" }) do W.Settings.open(p) W.Settings.resetPage(p) end
+    for _, p in ipairs({ "howto", "general", "asking", "arrow", "small", "ignored", "data" }) do W.Settings.open(p) W.Settings.resetPage(p) end
   end
   W.Settings.ui.query = "fenster" W.Settings.refresh() ok(W.Settings.ui.resultRows[1]:IsShown(), "settings search") W.Settings.ui.query = nil
 end
@@ -195,7 +195,7 @@ eq(#missing, 0, "German text missing for: " .. table.concat(missing, " / "))
 
 -- the guided tour: made-up players, nothing whispered, nothing saved
 start({ first = true }) unit("nameplate1", "Real", "Druid", "DRUID") M.advance(2) local Tour = W.Tour local function step() return Tour.step and Tour.STEPS[Tour.step].key end
-eq(W.UI.pages.first.level.value, 1, "welcome page: all levels") Core.S().minLevel = 60 W.UI.refresh() eq(W.UI.pages.first.level.value, 60, "welcome page: level slider") eq(W.UI.pages.first.level.val:GetText(), "60", "its label") eq(W.UI.pages.first.rows[3].title:GetText(), "Lowest level for buffs", "its row") Core.S().minLevel = 1 W.UI.pages.first.tour:Click() ok(Tour.ui.box:IsShown() and Mini.ui.frame:IsShown() and not W.UI.ui.frame:IsShown(), "the tour opens next to the small window") eq(step(), "window", "first step") ok(not row("Real Druid") and row("Kira Stonewell"), "only made-up players")
+eq(W.UI.pages.first.quick.level.value, 1, "welcome page: all levels") Core.S().minLevel = 60 W.UI.refresh() eq(W.UI.pages.first.quick.level.value, 60, "welcome page: level slider") eq(W.UI.pages.first.quick.level.val:GetText(), "60", "its label") eq(W.UI.pages.first.quick.rows[3].title:GetText(), "Lowest level for buffs", "its row") Core.S().minLevel = 1 W.UI.pages.first.tour:Click() ok(Tour.ui.box:IsShown() and Mini.ui.frame:IsShown() and not W.UI.ui.frame:IsShown(), "the tour opens next to the small window") eq(step(), "window", "first step") ok(not row("Real Druid") and row("Kira Stonewell"), "only made-up players")
 ok(Core.S().setupDone, "the welcome page does not come again") Tour.ui.next:Click() eq(step(), "ask", "Next") M.advance(8) eq(step(), "ask", "waits for the click")
 local first = Mini.cands[1].name row(first).ask[1]:Click() eq(step(), "answer", "Ask moves on") ok(Tour.ui.stage.arrow:IsShown() and Tour.ui.stage.name:GetText():find(first), "arrow on the stage") ok(Tour.ui.stage.say:GetText():find("^To "), "shows the whisper")
 M.advance(4.5) ok(what(first):find("Gave you"), "the made-up player answers with the buff") Tour.ui.back:Click() M.advance(8) eq(step(), "ask", "the thank-you does not push the tour on") Tour.ui.next:Click() ok(Core.askRec(Tour.ui.who, "buffs"), "Next asks for you")
@@ -207,7 +207,9 @@ M.advance(20) eq(#E.whispers, 0, "the tour never whispers, not even a late thank
 Core.S().minLevel = 60 Core.setWant("motw", false) E.SlashCmdList.WSW("tour") eq(#Core.missing(), 4, "the tour works with any settings") E.fire("PLAYER_REGEN_DISABLED") M.combat = true ok(Tour.step and not Tour.ui.box:IsShown(), "a fight hides the tour") M.combat = false E.fire("PLAYER_REGEN_ENABLED") ok(Tour.ui.box:IsShown(), "and it goes on")
 eq(E.key("ESCAPE"), "window", "Escape") ok(not Tour.step and Mini.ui.frame:IsShown(), "Escape ends the tour only") E.SlashCmdList.WSW("tour") Mini.ui.close:Click() ok(not Tour.step and not Core.demo, "closing the small window ends it")
 E.SlashCmdList.WSW("tour") Core.setDemo(false) ok(not Tour.step, "sample data off ends it") M.combat = true E.SlashCmdList.WSW("tour") ok(not Tour.step, "not in combat") M.combat = false
-W.UI.show(true) W.Settings.open("data") W.UI.startFirst() ok(W.UI.pages.first:IsShown(), "welcome page again from Settings") W.UI.ui.frame:Hide() W.UI.show(true) ok(not W.UI.ui.first and W.UI.pages[W.UI.activeTab]:IsShown(), "closing it brings the tabs back")
+W.UI.show(true) W.Settings.open("howto") local hp = W.Settings.ui.contents.howto ok(hp:IsShown() and hp.quick.level.value == Core.S().minLevel, "Settings page How to use WSW") hp.tour:Click() ok(Tour.step == 1 and not W.UI.ui.frame:IsShown(), "it starts the tour") Tour.stop()
+W.UI.show(true) W.Settings.ui.query = "level" W.Settings.refresh() local hits = 0 for _, r in ipairs(W.Settings.ui.resultRows) do if r:IsShown() then hits = hits + 1 end end eq(hits, 1, "search lists the level once") W.Settings.ui.query = nil
+W.UI.startFirst() ok(W.UI.pages.first:IsShown(), "welcome page") W.UI.ui.frame:Hide() W.UI.show(true) ok(not W.UI.ui.first and W.UI.pages[W.UI.activeTab]:IsShown(), "closing it brings the tabs back")
 -- a sample thank-you never goes out for real
 start() Core.setDemo(true) Mini.show(true) M.advance(1) row("Kira Stonewell").ask[1]:Click() M.advance(4.5) Core.setDemo(false) M.advance(20) eq(#E.whispers, 0, "sample data off: the sample thank-you is not sent")
 -- sample data: nothing whispered, nothing saved

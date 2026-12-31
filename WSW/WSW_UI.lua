@@ -432,39 +432,66 @@ local HOW = {
 -- the text behind the level slider, here and in Settings
 function UI.levelLabel(v) return v <= 1 and L("All") or v >= 60 and "60" or v .. "+" end
 
-function UI.buildFirst(page)
-  page.title, page.desc = T.heading(page, 24)
-  page.title:SetPoint("TOPLEFT", 40, -22)
-  page.how = T.text(page, 15, "gold")
-  page.how:SetPoint("TOPLEFT", 40, -84)
-  page.cards = {}
-  local cw = math.floor((UI.W - 2 - 80 - 2 * 14) / 3)
+-- The two parts below are used twice: on the welcome page and in Settings, How to use WSW
+
+-- three cards side by side: how WSW works
+function UI.howCards(parent, width, h)
+  local cards, cw = {}, math.floor((width - 2 * 14) / 3)
   for i = 1, #HOW do
-    local c = T.box(page, "well", "line")
-    c:SetSize(cw, 78)
-    c:SetPoint("TOPLEFT", 40 + (i - 1) * (cw + 14), -108)
+    local c = T.box(parent, "well", "line")
+    c:SetSize(cw, h)
+    c.x = (i - 1) * (cw + 14)
     c.t = T.text(c, 14, "ink")
     c.t:SetPoint("TOPLEFT", 14, -13)
     c.d = T.wrap(T.text(c, 12, "dim"), cw - 28)
     c.d:SetJustifyV("TOP")
     c.d:SetPoint("TOPLEFT", 14, -36)
-    page.cards[i] = c
+    cards[i] = c
   end
-  page.choose = T.text(page, 15, "gold")
-  page.choose:SetPoint("TOPLEFT", 40, -204)
-  page.lang = T.seg(page, { "English", "Deutsch" }, function(i) Core.S().lang = i == 2 and "de" or "en" Core.changed() end)
-  page.ask = T.seg(page, { "English", "German", "Both" }, function(i)
+  function cards.Refresh() for i, c in ipairs(cards) do c.t:SetText(L(HOW[i][1])) c.d:SetText(L(HOW[i][2])) end end
+  return cards
+end
+
+-- the quick choices: rows with their controls, not placed yet
+function UI.quickChoices(parent, h)
+  local q = { rows = {} }
+  q.lang = T.seg(parent, { "English", "Deutsch" }, function(i) Core.S().lang = i == 2 and "de" or "en" Core.changed() end)
+  q.ask = T.seg(parent, { "English", "German", "Both" }, function(i)
     Core.S().askEN, Core.S().askDE = i ~= 2, i ~= 1
     Core.changed()
   end)
-  page.level = T.slider(page, 200, 1, 60, 1, UI.levelLabel, function(v) Core.S().minLevel = v Core.changed() end)
-  page.names = T.toggle(page, function(on) Core.setNames(on) page:Refresh() end)
-  page.rows = {}
-  for i, ctl in ipairs({ page.lang, page.ask, page.level, page.names }) do
-    local r = T.settingRow(page, 700, "", "", ctl, 46)
+  q.level = T.slider(parent, 200, 1, 60, 1, UI.levelLabel, function(v) Core.S().minLevel = v Core.changed() end)
+  q.names = T.toggle(parent, function(on) Core.setNames(on) UI.refresh() end)
+  for i, ctl in ipairs({ q.lang, q.ask, q.level, q.names }) do q.rows[i] = T.settingRow(parent, 600, "", "", ctl, h) end
+  function q.Refresh()
+    local s = Core.S()
+    q.lang:Set(s.lang == "de" and 2 or 1)
+    q.ask:SetLabels({ L("English"), L("German"), L("Both") })
+    q.ask:Set(s.askEN and s.askDE and 3 or s.askDE and 2 or 1)
+    q.level:Set(tonumber(s.minLevel) or 1)
+    q.names:Set(Core.namesOn())
+    local texts = { { "Addon language", "The language of all WSW windows. It does not change your whispers." },
+      { "Ask other players in", "The language of your whispers." },
+      { "Lowest level for buffs", "WSW asks nobody below this level for buffs. Not for portals." },
+      { "Show player names", "WSW finds players by the names over their heads." } }
+    for i, r in ipairs(q.rows) do r.title:SetText(L(texts[i][1])) r.desc:SetText(L(texts[i][2])) end
+  end
+  return q
+end
+
+function UI.buildFirst(page)
+  page.title, page.desc = T.heading(page, 24)
+  page.title:SetPoint("TOPLEFT", 40, -22)
+  page.how = T.text(page, 15, "gold")
+  page.how:SetPoint("TOPLEFT", 40, -84)
+  page.cards = UI.howCards(page, UI.W - 2 - 80, 78)
+  for _, c in ipairs(page.cards) do c:SetPoint("TOPLEFT", 40 + c.x, -108) end
+  page.choose = T.text(page, 15, "gold")
+  page.choose:SetPoint("TOPLEFT", 40, -204)
+  page.quick = UI.quickChoices(page, 46)
+  for i, r in ipairs(page.quick.rows) do
     r:SetPoint("TOPLEFT", page, "TOPLEFT", 28, -228 - (i - 1) * 46)
     r:SetPoint("RIGHT", page, "RIGHT", -28, 0)
-    page.rows[i] = r
   end
   page.tour = T.button(page, "", 200, 34, "go")
   page.tour:SetPoint("TOPLEFT", 40, -424)
@@ -480,22 +507,12 @@ function UI.buildFirst(page)
   page.foot = T.text(page, 12, "dim")
   page.foot:SetPoint("TOPLEFT", 40, -470)
   function page:Refresh()
-    local s = Core.S()
     self.title:SetText(L("Welcome to WSW"))
     self.desc:SetText(L("WSW asks players near you for buffs and portals, so you do not have to type."))
     self.how:SetText(L("How to use WSW"))
-    for i, c in ipairs(self.cards) do c.t:SetText(L(HOW[i][1])) c.d:SetText(L(HOW[i][2])) end
+    self.cards.Refresh()
     self.choose:SetText(L("Four quick choices"))
-    self.lang:Set(s.lang == "de" and 2 or 1)
-    self.ask:SetLabels({ L("English"), L("German"), L("Both") })
-    self.ask:Set(s.askEN and s.askDE and 3 or s.askDE and 2 or 1)
-    self.level:Set(tonumber(s.minLevel) or 1)
-    self.names:Set(Core.namesOn())
-    local texts = { { "Addon language", "The language of all WSW windows. It does not change your whispers." },
-      { "Ask other players in", "The language of your whispers." },
-      { "Lowest level for buffs", "WSW asks nobody below this level for buffs. Not for portals." },
-      { "Show player names", "WSW finds players by the names over their heads. Without them it sees only your group and your target." } }
-    for i, r in ipairs(self.rows) do r.title:SetText(L(texts[i][1])) r.desc:SetText(L(texts[i][2])) end
+    self.quick.Refresh()
     self.tour:SetLabel(L("Start the tour"))
     self.start:SetLabel(L("Skip the tour"))
     self.foot:SetText(L("The tour takes a minute and uses made-up players. Nothing is whispered. You can change everything later in Settings."))
