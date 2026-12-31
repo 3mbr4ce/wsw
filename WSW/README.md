@@ -36,7 +36,7 @@
 ***
 ## Install
 
-Unzip `WSW-0.1.zip` into `_forever_/Interface/AddOns/` and start the game. You need a full restart, not only /reload.
+Unzip `WSW-1.0.zip` into `_forever_/Interface/AddOns/` and start the game. You need a full restart, not only /reload.
 
 ***
 ## How it works

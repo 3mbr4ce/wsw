@@ -6,7 +6,7 @@ local Core = {}
 WSW.Core = Core
 local L = function(...) return WSW.L(...) end
 
-WSW.VERSION = "0.1"
+WSW.VERSION = "1.0"
 WSW.TAGLINE = "Whisper Some Wishes"
 
 Core.SESSION = 3600        -- a player is asked once per buffing session: again after one hour

@@ -301,6 +301,6 @@ M.reset() E = M.newClient({ first = "Aric", surname = "Vale" }) W = M.load(E, "W
 ok(not W.UI.ui.frame, "waits for the end of the fight") M.combat = false E.fire("PLAYER_REGEN_ENABLED") ok(W.UI.ui.frame ~= nil and W.UI.ui.frame:IsShown(), "then starts") E.fire("PLAYER_REGEN_ENABLED")
 -- commands, delete, options page
 start() for _, c in ipairs({ "settings", "buffs", "ignored", "hidden", "about", "help", "reset-window", "" }) do E.SlashCmdList.WSW(c) end
-E.optionsPanel:GetScript("OnShow")(E.optionsPanel) W.Settings.deleteAll() ok(W.UI.pages.first:IsShown() and not Core.S().setupDone, "delete everything starts fresh")
+E.optionsPanel:GetScript("OnShow")(E.optionsPanel) do local f = io.open(DIR and DIR .. "/WSW_Options.lua" or "WSW/WSW_Options.lua") ok(not f:read("*a"):find("/dsd", 1, true), "options page names /wsw") f:close() end W.Settings.deleteAll() ok(W.UI.pages.first:IsShown() and not Core.S().setupDone, "delete everything starts fresh")
 local un = {} for k in pairs(M.unknown) do un[#un + 1] = k end table.sort(un) if os.getenv("V") then print("widget calls without a mock: " .. table.concat(un, " ")) end
 print(pass .. " passed, " .. fail .. " failed") os.exit(fail == 0 and 0 or 1)

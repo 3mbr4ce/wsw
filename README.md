@@ -7,7 +7,7 @@
 ***
 **Get your buffs without typing the same whisper ten times.** WSW sees which buffs you are missing, finds the players near you who can give them, and asks them with one click. It works for mage portals too, in English and German. Type **/wsw**.
 
-![Small window](docs/img/wsw-01-small-window.png)
+![Get your buffs and mage portals with one click.](docs/slides/wsw-1.0-01-cover.png)
 
 ***
 ## Features
@@ -18,18 +18,28 @@
 * **Nobody gets spammed**: every player is asked once per hour, also after a relog. You see who was asked, who replied and who buffed you. Every row shows the player's level, and you can choose the lowest level to ask for buffs, for example only 60.
 * **Your class**: WSW switches on the buffs your class needs. You can change all 16 of them for each character.
 
-![Buffs](docs/img/wsw-02-buffs.png)
+![The small window lists the players near you who can give you a missing buff.](docs/slides/wsw-1.0-03-small-window.png)
+
+![One click targets the player, shows an arrow only you see, and whispers for you.](docs/slides/wsw-1.0-04-one-click.png)
+
+![See who was asked, who replied and who buffed you. WSW says thanks for you.](docs/slides/wsw-1.0-05-who-was-asked.png)
+
+![WSW switches on the buffs your class needs. Change all 16 for each character.](docs/slides/wsw-1.0-06-buffs.png)
 
 * **Short whispers**: 5 for every buff and portal, picked at random. Use the template or write your own.
 * **Says thanks**: a few seconds after somebody you asked has helped you.
 
-![Sentences](docs/img/wsw-03-sentences.png)
+![Short whispers in English and German: use the template or write your own.](docs/slides/wsw-1.0-08-sentences.png)
 
 * **Portals**: ask mages for your faction's three cities, search the whole city for mages, and offer a tip if you like.
 * **English and German**: choose the language of the windows and the language of your whispers separately.
 * **Hide players**: for 1 hour, today or always. Only inside WSW, nobody lands on your ignore list. Bring them back in the settings.
 
-![Settings](docs/img/wsw-04-settings.png)
+![Ask mages for a portal, search the whole city, and offer a tip if you like.](docs/slides/wsw-1.0-07-portals.png)
+
+![Languages, level, looks and hidden players: clear settings, saved right away.](docs/slides/wsw-1.0-09-settings.png)
+
+*The pictures show the windows of WSW 1.0 with made-up players. They are drawn from the addon's own code outside the game, so fonts and class icons look a little different in the game.*
 
 ***
 ## Using WSW
@@ -38,10 +48,14 @@
 2. Go to a city. The small window opens when somebody can help you.
 3. Click **Ask** or **Ask next**. That's it.
 
+![Four quick choices and a one-minute tour with made-up players, and you are ready.](docs/slides/wsw-1.0-02-quick-start.png)
+
 ***
 ## Install
 
-Put the `WSW` folder of this repository into `<WoW Forever>/_forever_/Interface/AddOns/` and start the game (the folder must contain `WSW.toc` directly). When a version is published, its zip is under [Releases](https://github.com/3mbr4ce/wsw/releases). The first time you need a full restart, not only /reload.
+1. Download `WSW-1.0.zip` from [Releases](https://github.com/3mbr4ce/wsw/releases/latest).
+2. Unpack it into `<WoW Forever>/_forever_/Interface/AddOns/`. `WSW.toc` must be directly inside the `WSW` folder.
+3. Start the game and type `/wsw`. The first time you need a full restart, not only /reload.
 
 ***
 ## How it works
@@ -57,6 +71,8 @@ WSW looks at the players the game shows around you (names, target, mouseover, gr
 * `/wsw reset-window` puts both windows back
 * `/wsw about` opens WSW's page in the game's options
 * `/wsw help` lists all commands
+
+![All features, commands and links on one page.](docs/slides/wsw-1.0-10-everything.png)
 
 ***
 ## Why "WSW"?

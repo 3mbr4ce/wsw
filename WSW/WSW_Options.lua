@@ -1,5 +1,5 @@
 -- WSW: Whisper Some Wishes - a page in the game's Options > AddOns list: open WSW, About, links.
--- WSW's own settings live in its window (/dsd > Settings); this page only points there.
+-- WSW's own settings live in its window (/wsw > Settings); this page only points there.
 local ADDON, WSW = ...
 local UI = WSW.UI
 local L = function(...) return WSW.L(...) end
@@ -49,7 +49,7 @@ local function build(panel)
   title:SetText("WSW - " .. WSW.TAGLINE)
   local version = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
   version:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
-  version:SetText(L("Version %s", WSW.VERSION) .. "   by 3mbr4ce   /dsd")
+  version:SetText(L("Version %s", WSW.VERSION) .. "   by 3mbr4ce   /wsw")
   local note = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
   note:SetPoint("TOPLEFT", icon, "BOTTOMLEFT", 0, -14)
   note:SetWidth(560)
@@ -113,7 +113,7 @@ function Options.register()
   Options.category, Options.panel = category, panel
 end
 
--- opens this page in the game's Options (used by /dsd about)
+-- opens this page in the game's Options (used by /wsw about)
 function Options.open()
   if Options.category and Settings and Settings.OpenToCategory then
     pcall(Settings.OpenToCategory, Options.category:GetID())

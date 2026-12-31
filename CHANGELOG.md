@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.1
+## 1.0
 
-First version.
+First release.
 
 ### First start
 * A welcome page explains WSW in three steps and asks four quick choices: two languages, the lowest level to ask for buffs, and player names.
