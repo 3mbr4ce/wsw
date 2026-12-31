@@ -1,0 +1,322 @@
+[1 EN]
+1. Hey {name}, could I get a Mark of the Wild from you, please?
+2. Hi! Would you mind giving me Mark of the Wild?
+3. Hi {name}, do you have a moment to put Mark of the Wild on me?
+4. Hey, could you buff me with Mark of the Wild when you have a second?
+5. Hello {name}! A Mark of the Wild would really help me out, if you don't mind.
+
+[1 DE]
+1. Hey {name}, könntest du mir bitte Mal der Wildnis geben?
+2. Hi! Würdest du mir kurz Mal der Wildnis geben?
+3. Hallo {name}, hast du einen Moment, um mich mit Mal der Wildnis zu buffen?
+4. Hey, könnte ich bitte ein Mal der Wildnis von dir haben?
+5. Hi {name}, ein Mal der Wildnis würde mir echt helfen, wenn du kurz Zeit hast.
+
+[2 EN]
+1. Hey {name}, could you give me Fortitude, please?
+2. Hi! Could I get a quick Fortitude buff from you?
+3. Hi {name}, would you mind buffing my stamina?
+4. Hey, do you have a second to put Power Word: Fortitude on me?
+5. Hello {name}! I could really use a Fortitude buff, if you don't mind.
+
+[2 DE]
+1. Hey {name}, könntest du mir bitte Seelenstärke geben?
+2. Hi! Hättest du kurz einen Ausdauerbuff für mich?
+3. Hallo {name}, würdest du mir bitte Ausdauer buffen?
+4. Hey, könnte ich bitte einen Ausdauerbuff von dir bekommen?
+5. Hi {name}, ein kurzer Ausdauerbuff wäre super, wenn es dir passt.
+
+[3 EN]
+1. Hey {name}, could I get Blessing of Kings from you, please?
+2. Hi! Would you mind giving me Kings?
+3. Hi {name}, do you have Blessing of Kings? I'd love to have it.
+4. Hey, could you put Kings on me when you have a moment?
+5. Hello {name}! Could you spare a Blessing of Kings for me?
+
+[3 DE]
+1. Hey {name}, könntest du mir bitte Segen der Könige geben?
+2. Hi! Hättest du kurz Segen der Könige für mich?
+3. Hallo {name}, hast du Segen der Könige? Ich würde mich sehr darüber freuen.
+4. Hey, könntest du mir Segen der Könige geben, wenn du einen Moment hast?
+5. Hi {name}, würdest du mir bitte einen Segen der Könige geben?
+
+[4 EN]
+1. Hey {name}, could I get Blessing of Might from you, please?
+2. Hi! Would you mind giving me Might?
+3. Hi {name}, could you put Blessing of Might on me?
+4. Hey, do you have a second for a quick Blessing of Might?
+5. Hello {name}! A Blessing of Might would be great, if you don't mind.
+
+[4 DE]
+1. Hey {name}, könntest du mir bitte Segen der Macht geben?
+2. Hi! Hättest du kurz Segen der Macht für mich?
+3. Hallo {name}, würdest du mich bitte mit Segen der Macht buffen?
+4. Hey, hast du einen Moment für einen Segen der Macht?
+5. Hi {name}, ein Segen der Macht wäre super, wenn es dir nichts ausmacht.
+
+[5 EN]
+1. Hey {name}, could I get Blessing of Wisdom from you, please?
+2. Hi! Would you mind giving me Wisdom?
+3. Hi {name}, could you put Blessing of Wisdom on me? My mana would thank you.
+4. Hey, do you have a second for a quick Blessing of Wisdom?
+5. Hello {name}! A Blessing of Wisdom would really help me out.
+
+[5 DE]
+1. Hey {name}, könntest du mir bitte Segen der Weisheit geben?
+2. Hi! Hättest du kurz Segen der Weisheit für mich?
+3. Hallo {name}, würdest du mich bitte mit Segen der Weisheit buffen? Mein Mana dankt es dir.
+4. Hey, hast du einen Moment für einen Segen der Weisheit?
+5. Hi {name}, ein Segen der Weisheit würde mir echt helfen.
+
+[6 EN]
+1. Hey {name}, could I get Arcane Intellect from you, please?
+2. Hi! Would you mind giving me an Intellect buff?
+3. Hi {name}, could you put Arcane Intellect on me?
+4. Hey, do you have a second for a quick Intellect buff?
+5. Hello {name}! Arcane Intellect would really help me out, if you don't mind.
+
+[6 DE]
+1. Hey {name}, könntest du mir bitte Arkane Intelligenz geben?
+2. Hi! Hättest du kurz einen Intelligenzbuff für mich?
+3. Hallo {name}, würdest du mich bitte mit Arkaner Intelligenz buffen?
+4. Hey, hast du einen Moment für einen kurzen Intelligenzbuff?
+5. Hi {name}, Arkane Intelligenz würde mir echt helfen, wenn du kurz Zeit hast.
+
+[7 EN]
+1. spirit buff plz :D
+2. hi, spirit plz :D
+3. can i have spirit buff plz :D
+4. buff spirit plz :D
+5. huhu, divine spirit plz :D
+
+[7 DE]
+1. wille buff plz :D
+2. hi, wille plz :D
+3. hi, kann ich wille buff haben plz :D
+4. göttlicher willen plz :D
+5. huhu, wille buff bitte :D
+
+[8 EN]
+1. thorns plz :D
+2. hi, thorns plz :D
+3. can i have thorns plz :D
+4. thorns buff plz :D
+5. huhu, thorns plz :D
+
+[8 DE]
+1. dornen plz :D
+2. hi, dornen plz :D
+3. hi, kann ich dornen haben plz :D
+4. dornen buff plz :D
+5. huhu, dornen bitte :D
+
+[9 EN]
+1. shadow prot plz :D
+2. hi, shadow prot plz :D
+3. can i have shadow prot plz :D
+4. shadow prot buff plz :D
+5. huhu, shadow prot plz :D
+
+[9 DE]
+1. schattenschutz plz :D
+2. hi, schattenschutz plz :D
+3. hi, kann ich schattenschutz haben plz :D
+4. schattenschutz buff plz :D
+5. huhu, schattenschutz bitte :D
+
+[10 EN]
+1. fear ward plz :D
+2. hi, fear ward plz :D
+3. can i have fear ward plz :D
+4. fear ward buff plz :D
+5. huhu, fear ward plz :D
+
+[10 DE]
+1. furchtzauberschutz plz :D
+2. hi, furchtzauberschutz plz :D
+3. hi, kann ich furchtzauberschutz haben plz :D
+4. furchtzauberschutz buff plz :D
+5. huhu, furchtzauberschutz bitte :D
+
+[11 EN]
+1. amplify magic plz :D
+2. hi, amplify magic plz :D
+3. can i have amplify magic plz :D
+4. amplify magic buff plz :D
+5. huhu, amplify magic plz :D
+
+[11 DE]
+1. magie verstärken plz :D
+2. hi, magie verstärken plz :D
+3. hi, kann ich magie verstärken haben plz :D
+4. magie verstärken buff plz :D
+5. huhu, magie verstärken bitte :D
+
+[12 EN]
+1. dampen magic plz :D
+2. hi, dampen magic plz :D
+3. can i have dampen magic plz :D
+4. dampen magic buff plz :D
+5. huhu, dampen magic plz :D
+
+[12 DE]
+1. magie dämpfen plz :D
+2. hi, magie dämpfen plz :D
+3. hi, kann ich magie dämpfen haben plz :D
+4. magie dämpfen buff plz :D
+5. huhu, magie dämpfen bitte :D
+
+[13 EN]
+1. unending breath plz :D
+2. hi, unending breath plz :D
+3. can i have unending breath plz :D
+4. unending breath buff plz :D
+5. huhu, unending breath plz :D
+
+[13 DE]
+1. unendlicher atem plz :D
+2. hi, unendlicher atem plz :D
+3. hi, kann ich unendlicher atem haben plz :D
+4. unendlicher atem buff plz :D
+5. huhu, unendlicher atem bitte :D
+
+[14 EN]
+1. water breathing plz :D
+2. hi, water breathing plz :D
+3. can i have water breathing plz :D
+4. water breathing buff plz :D
+5. huhu, water breathing plz :D
+
+[14 DE]
+1. wasseratmung plz :D
+2. hi, wasseratmung plz :D
+3. hi, kann ich wasseratmung haben plz :D
+4. wasseratmung buff plz :D
+5. huhu, wasseratmung bitte :D
+
+[15 EN]
+1. water walking plz :D
+2. hi, water walking plz :D
+3. can i have water walking plz :D
+4. water walking buff plz :D
+5. huhu, water walking plz :D
+
+[15 DE]
+1. wasserwandeln plz :D
+2. hi, wasserwandeln plz :D
+3. hi, kann ich wasserwandeln haben plz :D
+4. wasserwandeln buff plz :D
+5. huhu, wasserwandeln bitte :D
+
+[16 EN]
+1. detect invis plz :D
+2. hi, detect invis plz :D
+3. can i have detect invis plz :D
+4. detect invis buff plz :D
+5. huhu, detect invis plz :D
+
+[16 DE]
+1. unsichtbarkeit entdecken plz :D
+2. hi, unsichtbarkeit entdecken plz :D
+3. hi, kann ich unsichtbarkeit entdecken haben plz :D
+4. unsichtbarkeit entdecken buff plz :D
+5. huhu, unsichtbarkeit entdecken bitte :D
+
+[17 EN]
+1. Hey {name}, could you open a portal to Stormwind for me, please?
+2. Hi! Would you mind making me a portal to Stormwind?
+3. Hi {name}, I need to get to Stormwind. Could you open a portal?
+4. Hey, do you have a rune left for a portal to Stormwind?
+5. Hello {name}! Are you selling portals to Stormwind right now?
+
+[17 DE]
+1. Hey {name}, könntest du mir bitte ein Portal nach Sturmwind öffnen?
+2. Hi! Würdest du mir ein Portal nach Sturmwind machen?
+3. Hallo {name}, ich muss nach Sturmwind. Könntest du mir ein Portal öffnen?
+4. Hey, hast du noch eine Rune für ein Portal nach Sturmwind?
+5. Hi {name}, machst du gerade Portale nach Sturmwind?
+
+[18 EN]
+1. Hey {name}, could you open a portal to Ironforge for me, please?
+2. Hi! Would you mind making me a portal to Ironforge?
+3. Hi {name}, I need to get to Ironforge. Could you open a portal?
+4. Hey, do you have a rune left for a portal to Ironforge?
+5. Hello {name}! Are you selling portals to Ironforge right now?
+
+[18 DE]
+1. Hey {name}, könntest du mir bitte ein Portal nach Eisenschmiede öffnen?
+2. Hi! Würdest du mir ein Portal nach Eisenschmiede machen?
+3. Hallo {name}, ich muss nach Eisenschmiede. Könntest du mir ein Portal öffnen?
+4. Hey, hast du noch eine Rune für ein Portal nach Eisenschmiede?
+5. Hi {name}, machst du gerade Portale nach Eisenschmiede?
+
+[19 EN]
+1. Hey {name}, could you open a portal to Darnassus for me, please?
+2. Hi! Would you mind making me a portal to Darnassus?
+3. Hi {name}, I need to get to Darnassus. Could you open a portal?
+4. Hey, do you have a rune left for a portal to Darnassus?
+5. Hello {name}! Are you selling portals to Darnassus right now?
+
+[19 DE]
+1. Hey {name}, könntest du mir bitte ein Portal nach Darnassus öffnen?
+2. Hi! Würdest du mir ein Portal nach Darnassus machen?
+3. Hallo {name}, ich muss nach Darnassus. Könntest du mir ein Portal öffnen?
+4. Hey, hast du noch eine Rune für ein Portal nach Darnassus?
+5. Hi {name}, machst du gerade Portale nach Darnassus?
+
+[20 EN]
+1. Hey {name}, could you open a portal to Orgrimmar for me, please?
+2. Hi! Would you mind making me a portal to Orgrimmar?
+3. Hi {name}, I need to get to Orgrimmar. Could you open a portal?
+4. Hey, do you have a rune left for a portal to Orgrimmar?
+5. Hello {name}! Are you selling portals to Orgrimmar right now?
+
+[20 DE]
+1. Hey {name}, könntest du mir bitte ein Portal nach Orgrimmar öffnen?
+2. Hi! Würdest du mir ein Portal nach Orgrimmar machen?
+3. Hallo {name}, ich muss nach Orgrimmar. Könntest du mir ein Portal öffnen?
+4. Hey, hast du noch eine Rune für ein Portal nach Orgrimmar?
+5. Hi {name}, machst du gerade Portale nach Orgrimmar?
+
+[21 EN]
+1. Hey {name}, could you open a portal to the Undercity for me, please?
+2. Hi! Would you mind making me a portal to the Undercity?
+3. Hi {name}, I need to get to the Undercity. Could you open a portal?
+4. Hey, do you have a rune left for a portal to the Undercity?
+5. Hello {name}! Are you selling portals to the Undercity right now?
+
+[21 DE]
+1. Hey {name}, könntest du mir bitte ein Portal nach Unterstadt öffnen?
+2. Hi! Würdest du mir ein Portal nach Unterstadt machen?
+3. Hallo {name}, ich muss nach Unterstadt. Könntest du mir ein Portal öffnen?
+4. Hey, hast du noch eine Rune für ein Portal nach Unterstadt?
+5. Hi {name}, machst du gerade Portale nach Unterstadt?
+
+[22 EN]
+1. Hey {name}, could you open a portal to Thunder Bluff for me, please?
+2. Hi! Would you mind making me a portal to Thunder Bluff?
+3. Hi {name}, I need to get to Thunder Bluff. Could you open a portal?
+4. Hey, do you have a rune left for a portal to Thunder Bluff?
+5. Hello {name}! Are you selling portals to Thunder Bluff right now?
+
+[22 DE]
+1. Hey {name}, könntest du mir bitte ein Portal nach Donnerfels öffnen?
+2. Hi! Würdest du mir ein Portal nach Donnerfels machen?
+3. Hallo {name}, ich muss nach Donnerfels. Könntest du mir ein Portal öffnen?
+4. Hey, hast du noch eine Rune für ein Portal nach Donnerfels?
+5. Hi {name}, machst du gerade Portale nach Donnerfels?
+
+[23 EN]
+1. Thanks a lot, {name}!
+2. Thank you, that was really kind of you!
+3. Perfect, thank you {name}! Have a great day.
+4. You're awesome, thanks!
+5. Thank you so much, {name}! Safe travels.
+
+[23 DE]
+1. Vielen Dank, {name}!
+2. Danke dir, das war echt nett von dir!
+3. Perfekt, danke {name}! Hab einen schönen Tag.
+4. Du bist super, danke!
+5. Tausend Dank, {name}! Gute Reise.
+

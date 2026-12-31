@@ -1,0 +1,342 @@
+﻿WSW - author's templates
+
+Write one whisper per line. Empty lines are fine.
+{name} = the player's first name (optional). Keep each line under 200 characters. Do not use the | character.
+
+============================================================
+A. MAIN BUFFS
+============================================================
+
+[1 EN] Mark of the Wild (Druid)
+1. buff plz :D
+2. mark plz ^^
+3. motw plz :)
+4. can i have mark plz :D
+5. hi, can you buff me plz :D
+
+[1 DE] Mal der Wildnis (Druid)
+1. buff plz :D
+2. hi, mdw plz :D
+3. hi ein mdw bitte :D
+4. hi buff bitte :D
+5. huhu, mdw plz :D
+
+[2 EN] Power Word: Fortitude (Priest)
+1. stamina plz :D
+2. buff plz :D
+3. fort buff plz :D
+4. hi, PW buff plz :D
+5. huhu, stamina buff plz :D
+
+[2 DE] Machtwort: Seelenstärke (Priest)
+1. ausdauer buff plz :D
+2. buff plz :D
+3. hi, buff plz :D
+4. stamina buff plz :D
+5. hey, kannst mir ausdauer buffn plz :D
+
+[3 EN] Blessing of Kings (Paladin)
+1. bok buff plz :D
+2. king buff plz :D
+3. hi, kings buff plz :D
+4. buff bok plz :D
+5. bok plz :D
+
+[3 DE] Segen der Könige (Paladin)
+1. sdk plz :D
+2. hi sdk plz :D
+3. hi, sdk bitte :D
+4. hi, kann ich sdk haben plz :D
+5. sdk buff plz :D
+
+[4 EN] Blessing of Might (Paladin)
+1. BoM buff plz :D
+2. mighty buff plz :D
+3. hi, mighty buff plz :D
+4. buff BoM plz :D
+5. BoM plz :D
+
+[4 DE] Segen der Macht (Paladin)
+1. sdm plz :D
+2. hi sdm plz :D
+3. hi, sdm bitte :D
+4. hi, kann ich sdm haben plz :D
+5. sdm buff plz :D
+
+[5 EN] Blessing of Wisdom (Paladin)
+1. BoW buff plz :D
+2. wisdom buff plz :D
+3. hi, wisdom buff plz :D
+4. buff BoW plz :D
+5. BoW plz :D
+
+[5 DE] Segen der Weisheit (Paladin)
+1. sdw plz :D
+2. hi sdw plz :D
+3. hi, sdw bitte :D
+4. hi, kann ich sdw haben plz :D
+5. sdw buff plz :D
+
+[6 EN] Arcane Intellect (Mage)
+1. buff plz :D
+2. int buff plz :D
+3. may i have int buff plz :D
+4. hi, buff int plz :D
+5. huhu, int buff plz :D
+
+[6 DE] Arkane Intelligenz (Mage)
+1. buff plz :D
+2. int buff plz :D
+3. hast mir int buff plz :D
+4. hi, buff int plz :D
+5. huhu, int buff plz :D
+
+[7 EN] Divine Spirit (Priest)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[7 DE] Göttlicher Willen (Priest)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+============================================================
+B. EXTRA BUFFS (off by default)
+============================================================
+
+[8 EN] Thorns (Druid)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[8 DE] Dornen (Druid)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[9 EN] Shadow Protection (Priest)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[9 DE] Schattenschutz (Priest)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[10 EN] Fear Ward (Priest)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[10 DE] Furchtzauberschutz (Priest)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[11 EN] Amplify Magic (Mage)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[11 DE] Magie verstärken (Mage)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[12 EN] Dampen Magic (Mage)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[12 DE] Magie dämpfen (Mage)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[13 EN] Unending Breath (Warlock)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[13 DE] Unendlicher Atem (Warlock)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[14 EN] Water Breathing (Shaman)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[14 DE] Wasseratmung (Shaman)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[15 EN] Water Walking (Shaman)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[15 DE] Wasserwandeln (Shaman)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[16 EN] Detect Invisibility (Warlock)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+[16 DE] Unsichtbarkeit entdecken (Warlock)
+1. 
+2. 
+3. 
+4. 
+5. 
+
+============================================================
+C. PORTALS
+============================================================
+
+[17 EN] Portal to Stormwind (Mage, Alliance)
+1. port sw plz? :D
+2. sw portal plz :D
+3. portal to sw plz :D
+4. got an port to sw plz ?
+5. can i have a portal to sw plz ? :D
+
+[17 DE] Portal nach Sturmwind (Mage, Alliance)
+1. port sw plz? :D
+2. sw portal plz :D
+3. portal nach sw plz :D
+4. kann ich ein port nach sw haben plz ?
+5. portal sw bitte :D?
+
+[18 EN] Portal to Ironforge (Mage, Alliance)
+1. port IF plz? :D
+2. IF portal plz :D
+3. portal to IF plz :D
+4. got an port to ironforge plz ?
+5. can i have a portal to IF plz ? :D
+
+[18 DE] Portal nach Eisenschmiede (Mage, Alliance)
+1. port IF plz? :D
+2. eisenschmiede portal plz :D
+3. portal nach IF plz :D
+4. kann ich ein port nach IF haben plz ?
+5. portal IF bitte :D?
+
+[19 EN] Portal to Darnassus (Mage, Alliance)
+1. port darnassus plz? :D
+2. darnassus portal plz :D
+3. portal to darnassus plz :D
+4. got an port to darnassus plz ?
+5. can i have a portal to darnassus plz ? :D
+
+[19 DE] Portal nach Darnassus (Mage, Alliance)
+1. port darnassus plz? :D
+2. darnassus portal plz :D
+3. portal nach darnassus plz :D
+4. kann ich ein port nach darnassus haben plz ?
+5. portal darnassus bitte :D?
+
+[20 EN] Portal to Orgrimmar (Mage, Horde)
+1. port og plz? :D
+2. og portal plz :D
+3. portal to og plz :D
+4. got an port to og plz ?
+5. can i have a portal to og plz ? :D
+
+[20 DE] Portal nach Orgrimmar (Mage, Horde)
+1. port og plz? :D
+2. og portal plz :D
+3. portal nach og plz :D
+4. kann ich ein port nach og haben plz ?
+5. portal og bitte :D?
+
+[21 EN] Portal to Undercity (Mage, Horde)
+1. port uc plz? :D
+2. uc portal plz :D
+3. portal to uc plz :D
+4. got an port to uc plz ?
+5. can i have a portal to uc plz ? :D
+
+[21 DE] Portal nach Unterstadt (Mage, Horde)
+1. port uc plz? :D
+2. uc portal plz :D
+3. portal nach uc plz :D
+4. kann ich ein port nach uc haben plz ?
+5. portal uc bitte :D?
+
+[22 EN] Portal to Thunder Bluff (Mage, Horde)
+1. port tb plz? :D
+2. tb portal plz :D
+3. portal to tb plz :D
+4. got an port to tb plz ?
+5. can i have a portal to tb plz ? :D
+
+[22 DE] Portal nach Donnerfels (Mage, Horde)
+1. port tb plz? :D
+2. tb portal plz :D
+3. portal nach tb plz :D
+4. kann ich ein port nach tb haben plz ?
+5. portal tb bitte :D?
+
+============================================================
+D. THANKS (for buffs and portals)
+============================================================
+
+[23 EN] Thanks (everyone)
+1. <3
+2. thanks <3
+3. <3
+4. ty :D
+5. <3
+
+[23 DE] Danke (everyone)
+1. <3
+2. danke :)
+3. <3
+4. ty :D
+5. <3

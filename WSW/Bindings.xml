@@ -1,0 +1,4 @@
+<Bindings>
+	<Binding name="CLICK WSWAskNextEN:LeftButton" header="WSW" category="ADDONS"/>
+	<Binding name="CLICK WSWAskNextDE:LeftButton" category="ADDONS"/>
+</Bindings>

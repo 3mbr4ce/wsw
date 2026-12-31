@@ -1,0 +1,396 @@
+-- WSW: Whisper Some Wishes - the Settings tab: a list of pages on the left with a search box, one page at a time on
+-- the right. Every row has a title, one line that says what it does and the control. Changes are saved right away.
+local ADDON, WSW = ...
+local Core, T = WSW.Core, WSW.Theme
+local L = function(...) return WSW.L(...) end
+
+local Settings = {}
+WSW.Settings = Settings
+local TREE_W = 186
+
+local PAGES = {
+  { key = "general", name = "General", desc = "Language, look and the minimap button." },
+  { key = "asking", name = "Asking", desc = "How WSW talks to other players." },
+  { key = "small", name = "Small window", desc = "When the small window opens and how big it is." },
+  { key = "ignored", name = "Ignored players", desc = "WSW does not show or ask these players. They can still whisper you." },
+  { key = "data", name = "Data and help", desc = "Sample data, version and links." },
+}
+local BY = {}
+for _, p in ipairs(PAGES) do p.title = p.name BY[p.key] = p end
+
+-- which settings each page resets ("Reset this page")
+local RESET = {
+  general = { "look", "uiScale", "minimap", "minimapAngle" },
+  asking = { "thanks", "arrow" },
+  small = { "open", "miniScale", "miniEscape" },
+}
+
+local function S() return Core.S() end
+local function changed() WSW.UI.applySettings() end
+
+----------------------------------------------------------------------------------------------------
+-- Building blocks of a page
+----------------------------------------------------------------------------------------------------
+
+-- a page's content: rows stacked from the top, each stretched to the page width
+local function newContent(parent)
+  local c = CreateFrame("Frame", nil, parent)
+  c.rows, c.y, c.refresh = {}, 0, {}
+  function c:Add(frame, h)
+    frame:ClearAllPoints()
+    frame:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -self.y)
+    frame:SetPoint("RIGHT", self, "RIGHT", 0, 0)
+    frame:SetHeight(h)
+    self.y = self.y + h
+    self.rows[#self.rows + 1] = frame
+    self:SetHeight(math.max(1, self.y))
+    return frame
+  end
+  function c:OnRefresh(fn) self.refresh[#self.refresh + 1] = fn end
+  function c:Refresh() for _, fn in ipairs(self.refresh) do fn() end end
+  return c
+end
+
+-- a settings row: title + description (texts in English, shown translated), the control on the right
+local function row(c, title, desc, control, h)
+  local r = T.settingRow(c, 600, title, type(desc) == "string" and desc or "", control, h or 46)
+  c:Add(r, h or 46)
+  c:OnRefresh(function()
+    r.title:SetText(L(title))
+    r.desc:SetText(type(desc) == "function" and desc() or L(desc or ""))
+  end)
+  return r
+end
+
+local function toggleRow(c, title, desc, key, after)
+  local tg = T.toggle(c, function(on) S()[key] = on if after then after(on) end changed() end)
+  row(c, title, desc, tg)
+  c:OnRefresh(function() tg:Set(S()[key] and true or false) end)
+  return tg
+end
+
+----------------------------------------------------------------------------------------------------
+-- The pages
+----------------------------------------------------------------------------------------------------
+
+local build = {}
+
+local function percent(v) return v .. "%" end
+
+function build.general(c)
+  local lang = T.seg(c, { "English", "Deutsch" }, function(i) S().lang = i == 2 and "de" or "en" changed() end)
+  row(c, "Addon language", "The language of all WSW windows. It does not change your whispers.", lang)
+  local look = T.seg(c, { "Modern", "Blizzard" }, function(i) S().look = i == 2 and "blizzard" or "modern" changed() end)
+  row(c, "Look", "The colours of the windows.", look)
+  local size = T.slider(c, 160, 60, 150, 5, percent, function(v) S().uiScale = v changed() end)
+  row(c, "Window size", "How big this window is.", size)
+  toggleRow(c, "Minimap button", "Click: small window. Right-click: big window.", "minimap")
+  c:OnRefresh(function()
+    lang:Set(S().lang == "de" and 2 or 1)
+    look:Set(S().look == "blizzard" and 2 or 1)
+    size:Set(S().uiScale)
+  end)
+end
+
+function build.asking(c)
+  local function askToggle(l, title, desc)
+    local tg
+    tg = T.toggle(c, function(on)
+      if not Core.setAsk(l, on) then tg:Set(true) WSW.say(L("One language always stays on.")) end
+      changed()
+    end)
+    row(c, title, desc, tg)
+    c:OnRefresh(function() tg:Set(S()[l == "de" and "askDE" or "askEN"]) end)
+  end
+  askToggle("en", "Ask in English", "Shows Ask EN, the English sentences and English thanks.")
+  askToggle("de", "Ask in German", "Shows Ask DE, the German sentences and German thanks.")
+  toggleRow(c, "Say thanks", "Thanks a player you asked, a few seconds after the buff or portal.", "thanks")
+  toggleRow(c, "Arrow over the player", "Shows an arrow over the player you just asked. Only you see it.", "arrow")
+  local key = T.text(c, 12, "gold", "RIGHT")
+  row(c, "Key for Ask next", "Set it in the game menu: Options, Keybindings, WSW.", key)
+  c:OnRefresh(function()
+    local k
+    for _, l in ipairs(Core.langs()) do
+      local b = GetBindingKey and GetBindingKey("CLICK WSWAskNext" .. l:upper() .. ":LeftButton")
+      if b then k = (k and k .. ", " or "") .. l:upper() .. ": " .. b end
+    end
+    key:SetText(k or L("Not set"))
+  end)
+end
+
+function build.small(c)
+  local open = T.dropdown(c, 170, {}, function(_, k) S().open = k changed() end)
+  row(c, "Opens by itself", "When somebody near you can give you a missing buff. Never during a fight.", open)
+  local size = T.slider(c, 160, 60, 150, 5, percent, function(v) S().miniScale = v changed() end)
+  row(c, "Size", "How big the small window is.", size)
+  toggleRow(c, "Close with Escape", "The Escape key closes the small window. Off: it stays open.", "miniEscape")
+  local names = T.toggle(c, function(on) Core.setNames(on) Settings.refresh() end)
+  row(c, "Show player names", "The game's own setting. WSW finds players by the names over their heads.", names)
+  local pos = T.button(c, "", nil, 24, "btn")
+  pos.onClick = function() WSW.Mini.resetPos() end
+  row(c, "Position", "Drag the window by its top bar. This puts it back to the right side.", pos)
+  c:OnRefresh(function()
+    open:SetOptions({ { "always", L("Everywhere") }, { "city", L("Only in cities and inns") }, { "never", L("Never") } })
+    open:SetKey(S().open)
+    size:Set(S().miniScale)
+    names:Set(Core.namesOn())
+    pos:SetLabel(L("Reset"), true)
+  end)
+end
+
+function build.ignored(c)
+  c.list, c.empty = {}, T.text(c, 12, "dim")
+  c.empty:SetPoint("TOPLEFT", 12, -8)
+  c:OnRefresh(function()
+    local all, t = Core.hiddenPlayers(), Core.now()
+    c.empty:SetText(L("Nobody is hidden. Click the small x next to a player to hide them."))
+    c.empty:SetShown(#all == 0)
+    for i, p in ipairs(all) do
+      local r = c.list[i]
+      if not r then
+        r = CreateFrame("Frame", nil, c)
+        r:SetHeight(34)
+        r:SetPoint("TOPLEFT", c, "TOPLEFT", 0, -(i - 1) * 34)
+        r:SetPoint("RIGHT", c, "RIGHT", 0, 0)
+        r.hl = T.hover(r)
+        r:EnableMouse(true)
+        r.line = r:CreateTexture(nil, "BORDER")
+        r.line:SetHeight(1) r.line:SetPoint("BOTTOMLEFT") r.line:SetPoint("BOTTOMRIGHT")
+        r.line:SetColorTexture(1, 1, 1, 0.05)
+        r.who = T.who(r, 18) r.who:SetPoint("LEFT", 12, 0)
+        r.why = T.text(r, 12, "ink") r.why:SetPoint("LEFT", 262, 0)
+        r.lvl = T.text(r, 12, "dim") r.lvl:SetPoint("LEFT", 206, 0)
+        r.back = T.button(r, "", nil, 24, "btn") r.back:SetPoint("RIGHT", -12, 0)
+        r.left = T.text(r, 12, "dim", "RIGHT") r.left:SetPoint("RIGHT", r.back, "LEFT", -14, 0)
+        r.back.onClick = function() Core.bringBack(r.name) end
+        c.list[i] = r
+      end
+      r.name = p.name
+      r.who:Set(p.name, p.class)
+      r.lvl:SetText((p.level or 0) > 0 and Core.levelText(p.level) or "")
+      r.why:SetText(L(p.why))
+      local m = math.max(1, math.ceil((p.till - t) / 60))
+      r.left:SetText(p.till == 0 and L("Always") or m > 60 and L("%d h left", math.ceil(m / 60)) or L("%d min left", m))
+      r.back:SetLabel(L("Bring back"), true)
+      r:Show()
+    end
+    for i = #all + 1, #c.list do c.list[i]:Hide() end
+    c:SetHeight(math.max(30, #all * 34))
+  end)
+end
+
+function build.data(c)
+  local demo = T.toggle(c, function(on)
+    Core.setDemo(on)
+    if on then WSW.Mini.show(true) end
+    WSW.say(on and L("Sample data on: made-up players. Nothing is whispered.") or L("Sample data off."))
+  end)
+  row(c, "Try with sample data", "Shows made-up players in the small window. Nothing is whispered or saved.", demo)
+  local del = T.button(c, "", nil, 24, "danger")
+  del.onClick = function() if del.sure then Settings.deleteAll() else del.sure = true Settings.refresh() end end
+  row(c, "Delete everything", "Removes your own sentences, buff choices and hidden players. Asks you first.", del)
+  local about = T.button(c, "", nil, 24, "btn")
+  about.onClick = function() WSW.Options.open() end
+  row(c, "About WSW", function() return L("Version %s, links.", WSW.VERSION) end, about)
+  c:OnRefresh(function()
+    demo:Set(Core.demo ~= nil)
+    del:SetLabel(del.sure and L("Yes, delete all") or L("Delete"), true)
+    about:SetLabel(L("Open"), true)
+  end)
+  c:SetScript("OnHide", function() del.sure = nil end)
+end
+
+function Settings.deleteAll()
+  Core.setDemo(false)
+  WSWDB = nil
+  Core.initDB()
+  WSW.say(L("Everything deleted. WSW starts fresh."))
+  WSW.UI.startFirst()
+  changed()
+end
+
+----------------------------------------------------------------------------------------------------
+-- The tab
+----------------------------------------------------------------------------------------------------
+
+function Settings.build(page, UI)
+  local ui = { page = page, contents = {} }
+  Settings.ui = ui
+  page.current = "general"
+  -- the tree
+  local tree = CreateFrame("Frame", nil, page)
+  ui.tree = tree
+  tree:SetPoint("TOPLEFT") tree:SetPoint("BOTTOMLEFT")
+  tree:SetWidth(TREE_W)
+  tree.bg = tree:CreateTexture(nil, "BACKGROUND") tree.bg:SetAllPoints()
+  tree.edge = tree:CreateTexture(nil, "BORDER")
+  tree.edge:SetWidth(1) tree.edge:SetPoint("TOPRIGHT") tree.edge:SetPoint("BOTTOMRIGHT")
+  T.paint(function() T.solid(tree.bg, "well") T.solid(tree.edge, "line") end)
+  ui.search = T.input(tree, TREE_W - 20, "")
+  ui.search:SetPoint("TOPLEFT", 10, -10)
+  ui.search.onChange = function(text) ui.query = text Settings.refresh() end
+  ui.items = {}
+  for _, p in ipairs(PAGES) do
+    local b = CreateFrame("Button", nil, tree)
+    b:SetHeight(28)
+    b.bg = b:CreateTexture(nil, "BACKGROUND") b.bg:SetAllPoints()
+    b.bar = b:CreateTexture(nil, "ARTWORK") b.bar:SetWidth(3) b.bar:SetPoint("TOPLEFT") b.bar:SetPoint("BOTTOMLEFT")
+    b.hl = T.hover(b) b.hl:SetAllPoints()
+    T.paint(function() T.solid(b.bar, "gold") end)
+    b.label = T.text(b, 13, "ink")
+    b.label:SetPoint("LEFT", 14, 0)
+    b.key = p.key
+    b:SetScript("OnClick", function() Settings.open(p.key) end)
+    ui.items[#ui.items + 1] = b
+  end
+  -- the page
+  local right = CreateFrame("Frame", nil, page)
+  ui.right = right
+  right:SetPoint("TOPLEFT", tree, "TOPRIGHT", 0, 0)
+  right:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 0)
+  ui.title, ui.desc = T.heading(right)
+  ui.title:SetPoint("TOPLEFT", 16, -12)
+  ui.scroll = T.scroll(right)
+  ui.scroll:SetPoint("TOPLEFT", 4, -54)
+  ui.scroll:SetPoint("BOTTOMRIGHT", right, "BOTTOMRIGHT", -8, 44)
+  ui.foot = T.text(right, 12, "dim")
+  ui.foot:SetPoint("BOTTOMLEFT", 16, 18)
+  ui.reset = T.button(right, "", nil, 24, "btn")
+  ui.reset:SetPoint("BOTTOMRIGHT", -14, 12)
+  ui.reset.onClick = function() Settings.resetPage(page.current) end
+  -- search results
+  ui.results = CreateFrame("Frame", nil, ui.scroll.child)
+  ui.results:SetPoint("TOPLEFT") ui.results:SetPoint("RIGHT")
+  ui.resultRows = {}
+  ui.noResult = T.text(ui.results, 12, "dim")
+  ui.noResult:SetPoint("TOPLEFT", 12, -8)
+
+  page.Refresh = function() Settings.refresh() end
+end
+
+local function content(key)
+  local ui = Settings.ui
+  local c = ui.contents[key]
+  if not c then
+    c = newContent(ui.scroll.child)
+    c:SetPoint("TOPLEFT", ui.scroll.child, "TOPLEFT", 0, 0)
+    c:SetPoint("RIGHT", ui.scroll.child, "RIGHT", -6, 0)
+    build[key](c)
+    c:Hide()
+    ui.contents[key] = c
+  end
+  return c
+end
+Settings.content = content
+
+function Settings.open(key)
+  local ui = Settings.ui
+  if not ui then return end
+  ui.page.current = BY[key] and key or "general"
+  ui.query = nil
+  ui.search:SetText("")
+  ui.search:ClearFocus()
+  ui.scroll:SetVerticalScroll(0)
+  if WSW.UI.activeTab ~= "settings" then WSW.UI.selectTab("settings") else Settings.refresh() end
+end
+
+function Settings.resetPage(key)
+  for _, k in ipairs(RESET[key] or {}) do S()[k] = Core.DEFAULTS[k] end
+  if key == "small" then WSW.Mini.resetPos() end
+  changed()
+end
+
+-- search: every row whose title matches, with the page it is on; a click opens that page
+local function search(q)
+  local ui = Settings.ui
+  q = q:lower()
+  local hits = {}
+  for _, p in ipairs(PAGES) do
+    local c = content(p.key)
+    c:Refresh()
+    for _, r in ipairs(c.rows) do
+      local text = r.title and r.title:GetText()
+      if text and text:lower():find(q, 1, true) then
+        hits[#hits + 1] = { page = p, title = r.title:GetText(),
+          desc = r.desc:GetText() }
+      end
+    end
+  end
+  local y = 0
+  for i, h in ipairs(hits) do
+    local b = ui.resultRows[i]
+    if not b then
+      b = CreateFrame("Button", nil, ui.results)
+      b:SetHeight(40)
+      b.hl = T.hover(b) b.hl:SetAllPoints()
+      b.t = T.text(b, 13, "ink") b.t:SetPoint("TOPLEFT", 12, -5)
+      b.d = T.text(b, 11.5, "dim") b.d:SetPoint("TOPLEFT", b.t, "BOTTOMLEFT", 0, -3)
+      b.p = T.text(b, 12, "gold", "RIGHT") b.p:SetPoint("RIGHT", -12, 0)
+      b.line = b:CreateTexture(nil, "BORDER")
+      b.line:SetHeight(1) b.line:SetPoint("BOTTOMLEFT") b.line:SetPoint("BOTTOMRIGHT")
+      b.line:SetColorTexture(1, 1, 1, 0.05)
+      ui.resultRows[i] = b
+    end
+    b:ClearAllPoints()
+    b:SetPoint("TOPLEFT", ui.results, "TOPLEFT", 0, -y)
+    b:SetPoint("RIGHT", ui.results, "RIGHT", 0, 0)
+    b.t:SetText(h.title)
+    b.d:SetText(h.desc or "")
+    b.p:SetText(L(h.page.name) .. "  >")
+    b:SetScript("OnClick", function() Settings.open(h.page.key) end)
+    b:Show()
+    y = y + 40
+  end
+  for i = #hits + 1, #ui.resultRows do ui.resultRows[i]:Hide() end
+  ui.noResult:SetShown(#hits == 0)
+  ui.noResult:SetText(L("Nothing found. Try a shorter word."))
+  ui.results:SetHeight(math.max(30, y))
+  return ui.results:GetHeight()
+end
+
+function Settings.refresh()
+  local ui = Settings.ui
+  if not ui or not ui.page:IsShown() then return end
+  local page = ui.page
+  -- the tree
+  ui.search:SetHint(L("Search settings"))
+  local q = ui.query and ui.query ~= "" and ui.query or nil
+  local y = -44
+  for _, b in ipairs(ui.items) do
+    local p = BY[b.key]
+    do
+      b:ClearAllPoints()
+      b:SetPoint("TOPLEFT", ui.tree, "TOPLEFT", 0, y)
+      b:SetPoint("RIGHT", ui.tree, "RIGHT", -1, 0)
+      y = y - 28
+      local on = not q and page.current == b.key
+      b.label:SetText(L(p.name))
+      T.setColor(b.label, on and "gold" or "ink")
+      if on then T.solid(b.bg, "sel") b.bar:Show() else b.bg:SetColorTexture(0, 0, 0, 0) b.bar:Hide() end
+    end
+  end
+  -- the page
+  for key, c in pairs(ui.contents) do c:SetShown(not q and key == page.current) end
+  ui.results:SetShown(q ~= nil)
+  ui.foot:SetShown(not q)
+  ui.reset:SetShown(not q and (RESET[page.current] ~= nil))
+  local h
+  if q then
+    ui.title:SetText(L("Search"))
+    ui.desc:SetText(L("Settings that match your word."))
+    h = search(q)
+    for _, c in pairs(ui.contents) do c:Hide() end
+  else
+    local p = BY[page.current]
+    ui.title:SetText(L(p.title))
+    ui.desc:SetText(L(p.desc))
+    local c = content(page.current)
+    c:Show()
+    c:Refresh()
+    h = c:GetHeight()
+  end
+  ui.foot:SetText(L("Changes are saved right away."))
+  ui.reset:SetLabel(L("Reset this page"))
+  ui.scroll.child:SetHeight(math.max(1, h or 1))
+  ui.scroll:Update()
+end

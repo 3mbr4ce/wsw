@@ -1,0 +1,80 @@
+
+# WSW - Whisper Some Wishes
+
+[![YouTube](https://img.shields.io/badge/youtube-FF0000?logo=youtube)](https://www.youtube.com/@3mbr4ce) [![Ko-fi](https://img.shields.io/badge/ko--fi-FF5E5B?logo=kofi)](https://ko-fi.com/T1Y62C3ZJB) [![Linktree](https://img.shields.io/badge/linktree-43E55E?logo=linktree)](https://linktr.ee/3mbr4ce)
+
+***
+**Get your buffs without typing the same whisper ten times.** WSW sees which buffs you are missing, finds the players near you who can give them, and asks them with one click. It works for mage portals too, in English and German. Type **/wsw**.
+
+
+***
+## Features
+
+* **Small window**: opens by itself when somebody near you can help, and closes when you have everything.
+* **One click**: targets the player, shows an arrow over them that only you see, and whispers. **Ask next** goes through the players one by one and can be put on a key. **Ask everyone** whispers to each of them once. Click a player's class icon to only find them, without a whisper.
+* **Nobody gets spammed**: every player is asked once per hour, also after a relog. You see who was asked, who replied and who buffed you. Every row shows the player's level.
+* **Your class**: WSW switches on the buffs your class needs. You can change all 16 of them for each character.
+
+
+* **Short whispers**: 5 for every buff and portal, picked at random. Use the template or write your own.
+* **Says thanks**: a few seconds after somebody you asked has helped you.
+
+
+* **Portals**: ask mages for your faction's three cities, search the whole city for mages, and offer a tip if you like.
+* **English and German**: choose the language of the windows and the language of your whispers separately.
+* **Hide players**: for 1 hour, today or always. Bring them back in the settings.
+
+
+***
+## Using WSW
+
+1. Turn on player names when WSW asks for it. WSW finds players by the names over their heads.
+2. Go to a city. The small window opens when somebody can help you.
+3. Click **Ask** or **Ask next**. That's it.
+
+***
+## Install
+
+Unzip `WSW-0.1.zip` into `_forever_/Interface/AddOns/` and start the game. You need a full restart, not only /reload.
+
+***
+## How it works
+
+WSW looks at the players the game shows around you (names, target, mouseover, group) and at your own buffs. It never whispers on its own: every request starts with your click, only the thank-you is automatic and can be switched off. The game does not let addons whisper in dungeons, raids and running PvP matches, so ask before you go in. The window closes during a fight.
+
+***
+## Commands
+
+* `/wsw` opens or closes the small window
+* `/wsw settings` opens the big window (also `/wsw buffs`, `/wsw portals`, `/wsw sentences`, `/wsw ignored`)
+* `/wsw reset-window` puts both windows back
+* `/wsw about` opens WSW's page in the game's options
+* `/wsw help` lists all commands
+
+***
+## Why "WSW"?
+
+Like my other addons, it had its three letters before it had a name. W, S, W sit right under your fingers on WASD, so it's quick to type. The full name came afterwards: **Whisper Some Wishes**. You make a wish, and WSW whispers it to somebody who can grant it.
+
+***
+## Credits
+
+Idea and design by 3mbr4ce. WSW uses no other addon's code and needs no other addon.
+
+***
+## Author
+
+Made by **3mbr4ce**. Find all my addons on [CurseForge](https://www.curseforge.com/members/3mbr4ce/projects) and everything else on [Linktree](https://linktr.ee/3mbr4ce).
+
+Found a bug or have an idea? Open an [issue on GitHub](https://github.com/3mbr4ce/wsw/issues).
+
+***
+## Support
+
+WSW is free. If it saves you some typing, feel free to buy me a coffee. No obligation at all.
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/T1Y62C3ZJB)
+
+## License
+
+© 2026 3mbr4ce. All rights reserved. You may download WSW from its official pages (CurseForge and the GitHub releases) and use it in World of Warcraft. Please do not copy, modify or redistribute it without written permission.

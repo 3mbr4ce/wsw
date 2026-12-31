@@ -1,0 +1,22 @@
+## Interface: 16001
+## Title: WSW - Whisper Some Wishes
+## Notes: Asks players near you for buffs and portals: one click targets, marks and whispers, in English or German, and says thanks (/wsw).
+## Notes-deDE: Fragt Spieler in deiner Nähe nach Buffs und Portalen: ein Klick wählt an, markiert und flüstert, auf Deutsch oder Englisch, und bedankt sich (/wsw).
+## Author: 3mbr4ce
+## Version: 0.1
+## X-License: All Rights Reserved
+## X-Website: https://linktr.ee/3mbr4ce
+## SavedVariables: WSWDB
+## IconTexture: Interface\AddOns\WSW\Media\Icon
+## AddonCompartmentFunc: WSW_OnAddonCompartmentClick
+## Category: Buffs & Debuffs
+
+WSW_Locale.lua
+WSW_Sentences.lua
+WSW_Theme.lua
+WSW_Core.lua
+WSW_Mini.lua
+WSW_Settings.lua
+WSW_UI.lua
+WSW_Options.lua
+WSW.lua
