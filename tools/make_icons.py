@@ -28,8 +28,17 @@ def gear(S):
 def arrow(S):
     s = S * 4; im = Image.new("RGBA", (s, s)); d = ImageDraw.Draw(im)
     pts = [(.36, .08), (.64, .08), (.64, .48), (.88, .48), (.5, .94), (.12, .48), (.36, .48)]
-    d.polygon([(x * s, y * s) for x, y in pts], fill=(255, 209, 0, 255)); d.line([(x * s, y * s) for x, y in pts + pts[:2]], fill=(40, 26, 4, 255), width=s // 22, joint="curve")
+    d.polygon([(x * s, y * s) for x, y in pts], fill=(255, 214, 0, 255))
+    d.polygon([(.40 * s, .12 * s), (.5 * s, .12 * s), (.5 * s, .87 * s), (.19 * s, .52 * s), (.40 * s, .52 * s)], fill=(255, 238, 110, 255))   # light side
+    edge = [(x * s, y * s) for x, y in pts + pts[:2]]
+    d.line(edge, fill=(30, 18, 2, 255), width=s // 14, joint="curve"); d.line(edge, fill=(255, 255, 255, 255), width=s // 40, joint="curve")
     return im.resize((S, S), Image.LANCZOS)
+def glow(S):
+    im = Image.new("RGBA", (S, S)); c = (S - 1) / 2
+    for y in range(S):
+        for x in range(S):
+            r = min(1, math.hypot(x - c, y - c) / c); im.putpixel((x, y), (255, 255, 255, int(255 * (1 - r) ** 1.7)))
+    return im
 M = R + "/WSW/Media/"; os.makedirs(R + "/docs", exist_ok=True)
-badge(64).save(M + "Icon.tga"); badge(256).save(M + "Logo.tga"); gear(64).save(M + "gear.tga"); arrow(64).save(M + "arrow.tga")
+badge(64).save(M + "Icon.tga"); badge(256).save(M + "Logo.tga"); gear(64).save(M + "gear.tga"); arrow(128).save(M + "arrow.tga"); glow(128).save(M + "glow.tga")
 badge(256).save(R + "/docs/logo.png"); badge(400).save(R + "/curseforge-avatar.png")

@@ -75,6 +75,7 @@ row("Kira Stonewell").ask[1]:Click()
 eq(#E.whispers, 1, "one whisper") eq(E.whispers[1].to, "Kira Stonewell", "to the priest")
 eq(E.targets[1], "/targetexact Kira Stonewell", "the click targets the player")
 ok(Mini.ui.arrow and Mini.ui.arrow:IsShown(), "arrow over the player")
+do local a = Mini.ui.arrow local f = a:GetScript("OnUpdate") local first = a.t:GetWidth() ok(first > 150, "arrow drops in big") M.advance(1) f(a) eq(a.t:GetWidth(), 84, "then stays at its size") ok(a.glow:GetWidth() > 140, "with a light behind it") end
 eq(what("Kira Stonewell"), "Lv 60, Asked just now", "the row says asked") ok(select(2, row("Kira Stonewell")) == 4, "asked rows move down")
 ok(not row("Kira Stonewell").ask[1]:IsShown(), "no second Ask") ok(not Core.ask("Kira Stonewell", "fort", "en"), "never asked twice")
 -- the buff arrives

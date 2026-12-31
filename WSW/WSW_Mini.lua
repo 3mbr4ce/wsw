@@ -19,14 +19,31 @@ local function askLabel(lang, n) return n > 1 and L("Ask") .. " " .. LABEL[lang]
 -- The arrow: only you see it
 ----------------------------------------------------------------------------------------------------
 
+local ARROW, GLOW, LANDING = 84, 170, 0.4   -- sizes, and the seconds it takes to drop onto the player
 function Mini.placeArrow()
   local a = ui.arrow
   if not a or not a.name then return end
   local plate = GetTime() < a.till and Core.plateOf(a.name)
   a:ClearAllPoints()
   if not plate then a:Hide() return end
-  a:SetPoint("BOTTOM", plate, "TOP", 0, 6)
+  a:SetPoint("BOTTOM", plate, "TOP", 0, 4)
+  if not a:IsShown() then a.from = GetTime() end
   a:Show()
+end
+
+-- it drops down big, then bounces, with a pulsing gold light behind it
+local function moveArrow(a)
+  local t = GetTime()
+  if t > a.till then a.name = nil a:Hide() return end
+  local land = math.min(1, math.max(0, (t - a.from) / LANDING))
+  local size = ARROW * (1 + 1.2 * (1 - land) ^ 2)
+  local pulse = 0.5 + 0.5 * math.sin(t * 7)
+  local y = 70 * (1 - land) ^ 2 + 16 * math.abs(math.sin(t * 4.5))
+  a.t:SetSize(size, size)
+  a.t:SetPoint("BOTTOM", 0, y)
+  a.glow:SetPoint("CENTER", a, "BOTTOM", 0, y + size / 2)
+  a.glow:SetSize(GLOW * (0.85 + 0.3 * pulse), GLOW * (0.85 + 0.3 * pulse))
+  a.glow:SetAlpha(0.45 + 0.5 * pulse)
 end
 
 -- always = also when the arrow is switched off in the settings (a click on the class icon asks for it)
@@ -35,19 +52,20 @@ function Mini.markPlayer(name, always)
   local a = ui.arrow
   if not a then
     a = CreateFrame("Frame", nil, UIParent)
-    a:SetSize(34, 34)
-    a:SetFrameStrata("HIGH")
+    a:SetSize(ARROW, ARROW)
+    a:SetFrameStrata("LOW")   -- behind the windows, so it never covers a button
+    a:Hide()
+    a.glow = a:CreateTexture(nil, "BACKGROUND")
+    a.glow:SetTexture(T.MEDIA .. "glow")
+    a.glow:SetBlendMode("ADD")
+    a.glow:SetVertexColor(1, 0.75, 0.1)
     a.t = a:CreateTexture(nil, "OVERLAY")
     a.t:SetTexture(T.MEDIA .. "arrow")
-    a.t:SetSize(34, 34)
-    a.t:SetPoint("BOTTOM", 0, 0)
-    a:SetScript("OnUpdate", function(self)
-      if GetTime() > self.till then self.name = nil self:Hide() return end
-      self.t:SetPoint("BOTTOM", 0, 5 + 5 * math.sin(GetTime() * 5))
-    end)
+    a:SetScript("OnUpdate", moveArrow)
     ui.arrow = a
   end
-  a.name, a.till = name, GetTime() + 20
+  a.name, a.till, a.from = name, GetTime() + 20, GetTime()
+  moveArrow(a)
   Mini.placeArrow()
   return a:IsShown()
 end
