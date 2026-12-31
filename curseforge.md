@@ -30,6 +30,8 @@
 * **Says thanks**: a few seconds after somebody you asked has helped you.
 
 > **Please note:** a wrong "thanks" can happen. The game does not always tell addons who cast a buff or opened a portal. Then WSW goes by who you asked, and may thank a player although somebody else helped you. You can switch the automatic thanks off in Settings, Asking.
+>
+> **My trick:** if it happens, just whisper "wrong chat" or "mistell" afterwards, or "fc" (falscher Chat) in German.
 
 ![Short whispers in English and German: use the template or write your own.](https://raw.githubusercontent.com/3mbr4ce/wsw/main/docs/slides/wsw-1.0-08-sentences.png)
 
