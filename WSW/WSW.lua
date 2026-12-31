@@ -1,6 +1,6 @@
 -- WSW: Whisper Some Wishes
 -- Asks players near you for buffs and portals (WoW: Forever, Interface 16001). /wsw
--- Files: WSW_Locale (English / German), WSW_Sentences (the whispers), WSW_Theme (look and parts), WSW_Core (engine),
+-- Files: WSW_Locale (English / German), WSW_Sentences (the whispers), WSW_NPCs (bankers and co), WSW_Theme (look and parts), WSW_Core (engine),
 --        WSW_Mini (small window), WSW_Tour (guided tour), WSW_Settings and WSW_UI (big window), WSW_Options (the game's Options > AddOns page),
 --        Bindings.xml (keys for "Ask next"), this file (start, slash commands).
 local ADDON, WSW = ...
@@ -8,6 +8,12 @@ local Core, UI, Mini = WSW.Core, WSW.UI, WSW.Mini
 local L = function(...) return WSW.L(...) end
 
 local function open(tab)
+  if (tab == "buffs" or tab == "portals") and not Core.on(tab) and Core.S().setupDone then
+    WSW.say(L(tab == "buffs" and "Buffs are switched off. Settings, General switches them on." or "Portals are switched off. Settings, General switches them on."))
+    UI.show(true)
+    WSW.Settings.open("general")
+    return
+  end
   UI.show(true)
   UI.selectTab(tab)
 end

@@ -119,8 +119,12 @@ function UI.create()
   UI.applySettings()
 end
 
+-- a tab of something that is switched off is not shown
+local function tabOn(key) return key ~= "buffs" and key ~= "portals" or Core.on(key) end
+
 function UI.selectTab(name)
   if not UI.pages[name] or ui.first then return end
+  if not tabOn(name) then name = name == "buffs" and "portals" or "buffs" end
   T.closeMenu()
   UI.activeTab = name
   for key, p in pairs(UI.pages) do p:SetShown(key == name) end
@@ -139,9 +143,21 @@ function UI.refresh()
   if not ui.frame or not ui.frame:IsShown() or refreshing then return end
   refreshing = true
   local ok, err = pcall(function()
-    for _, t in ipairs(TABS) do ui.tabs[t[1]]:SetLabel(L(t[2])) end
+    if not ui.first and not tabOn(UI.activeTab) then
+      UI.pages[UI.activeTab]:Hide()
+      UI.activeTab = UI.activeTab == "buffs" and "portals" or "buffs"
+      UI.pages[UI.activeTab]:Show()
+    end
+    local x = 50
+    for _, t in ipairs(TABS) do
+      local b = ui.tabs[t[1]]
+      b:SetLabel(L(t[2]))
+      b:ClearAllPoints()
+      b:SetPoint("LEFT", ui.top, "LEFT", x, 0)
+      if tabOn(t[1]) then x = x + b:GetWidth() end
+    end
     ui.tabs.settings:SetLabel(L("Settings"))
-    for key, b in pairs(ui.tabs) do b:SetShown(not ui.first) b:SetOn(key == UI.activeTab) end
+    for key, b in pairs(ui.tabs) do b:SetShown(not ui.first and tabOn(key)) b:SetOn(key == UI.activeTab) end
     UI.pages[ui.first and "first" or UI.activeTab]:Refresh()
   end)
   refreshing = false
@@ -347,8 +363,8 @@ function UI.buildSentences(page)
 
   function page:Keys()
     local out = {}
-    for _, b in ipairs(Core.BUFFS) do if Core.wants(b.key) then out[#out + 1] = { b.key, L(b.name), b.class } end end
-    for _, p in ipairs(Core.cities()) do out[#out + 1] = { p.key, L("Portal: %s", L(p.name)), "MAGE" } end
+    for _, b in ipairs(Core.on("buffs") and Core.BUFFS or {}) do if Core.wants(b.key) then out[#out + 1] = { b.key, L(b.name), b.class } end end
+    for _, p in ipairs(Core.on("portals") and Core.cities() or {}) do out[#out + 1] = { p.key, L("Portal: %s", L(p.name)), "MAGE" } end
     out[#out + 1] = { "thanks", L("Thanks") }
     return out
   end
@@ -584,7 +600,7 @@ function UI.applyMinimap()
       GameTooltip:SetOwner(self, "ANCHOR_LEFT")
       GameTooltip:SetText("WSW - " .. WSW.TAGLINE, 1, 0.82, 0)
       local n = #Core.missing()
-      GameTooltip:AddLine(n == 0 and L("You have all your buffs.") or n == 1 and L("1 buff missing") or L("%d buffs missing", n), 1, 1, 1, true)
+      if Core.on("buffs") then GameTooltip:AddLine(n == 0 and L("You have all your buffs.") or n == 1 and L("1 buff missing") or L("%d buffs missing", n), 1, 1, 1, true) end
       GameTooltip:AddLine(L("Click: small window. Right-click: big window. Drag: move the button."), 0.8, 0.8, 0.8, true)
       GameTooltip:Show()
     end)

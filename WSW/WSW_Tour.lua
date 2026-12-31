@@ -22,7 +22,7 @@ local function rowNamed(name) for _, r in ipairs(Mini.ui.rows) do if r:IsShown()
 local function shownPair(a, b) if a and a:IsShown() then return a, b and b:IsShown() and b or a end end
 
 -- title, text, tab of the small window, stage = the made-up player under the text, at() = what gets the gold frame
-local STEPS = {
+local ALL = {
   { key = "window", title = "This is the small window", tab = "buffs",
     text = "It lists players near you who can give you a buff you are missing. It opens by itself when there is somebody to ask." },
   { key = "ask", title = "Ask for a buff", tab = "buffs", stage = true, needRow = true,
@@ -45,12 +45,22 @@ local STEPS = {
     at = function() local r = rowOf() return r and r.x end },
   { key = "portals", title = "Portals", tab = "portals",
     text = "Here you ask mages for a portal. Search the whole city also finds mages who are far away.",
-    at = function() return Mini.ui.tabs.portals end },
+    at = function() return Core.on("buffs") and Mini.ui.tabs.portals or Mini.ui.search end },
   { key = "gear", title = "Make it yours", tab = "buffs",
     text = "The gear opens the big window: your buffs, your own sentences and all settings. Type /wsw to open the small window any time. Have fun!",
     at = function() return Mini.ui.gear end },
 }
+-- the steps of this tour: none about buffs or portals when they are switched off
+local STEPS = ALL
 Tour.STEPS = STEPS
+local function pickSteps()
+  STEPS = {}
+  for _, st in ipairs(ALL) do
+    local on = st.key == "gear" or Core.on(st.tab)
+    if on then STEPS[#STEPS + 1] = st end
+  end
+  Tour.STEPS = STEPS
+end
 
 ----------------------------------------------------------------------------------------------------
 -- The box and the gold frame
@@ -149,6 +159,7 @@ function Tour.start()
   Core.S().setupDone = true
   WSW.UI.leaveFirst()
   Tour.tab = Core.S().miniTab
+  pickSteps()
   Core.setDemo(false)
   Core.setDemo(true, true)
   Mini.show(true)

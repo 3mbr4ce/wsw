@@ -179,7 +179,7 @@ for _, class in ipairs({ "ROGUE", "DRUID", "MAGE" }) do
     Core.S().look = look W.UI.applySettings() W.UI.show(true)
     for _, t in ipairs({ "buffs", "portals", "sentences", "settings" }) do W.UI.selectTab(t) end
     W.UI.pages.buffs.more:Click() W.UI.selectTab("buffs")
-    for _, p in ipairs({ "howto", "general", "asking", "arrow", "small", "ignored", "data" }) do W.Settings.open(p) W.Settings.resetPage(p) end
+    for _, p in ipairs({ "howto", "general", "asking", "busy", "arrow", "small", "ignored", "data" }) do W.Settings.open(p) W.Settings.resetPage(p) end
   end
   W.Settings.ui.query = "fenster" W.Settings.refresh() ok(W.Settings.ui.resultRows[1]:IsShown(), "settings search") W.Settings.ui.query = nil
 end
@@ -292,6 +292,30 @@ eq(what("Kira Stonewell"), "Lv 58, Fortitude", "level in the row") eq(what("Odd 
 eq(Core.giversText(Core.BUFF.fort), "Kira Stonewell (Lv 58)", "level in the big window")
 row("Kira Stonewell").ask[1]:Click() E.units.nameplate1 = nil M.advance(200) eq(Core.hiddenPlayers()[1].level, 58, "level remembered in Hidden players")
 for k, v in pairs({ stormwind = { 40, 20 }, ironforge = { 40, 20 }, darnassus = { 50, 30 }, orgrimmar = { 40, 20 }, undercity = { 40, 20 }, thunderbluff = { 50, 30 } }) do eq(Core.PORTAL[k].min, v[1], k .. " portal") eq(Core.PORTAL[k].tp, v[2], k .. " teleport") end
+-- busy players: a banker, auctioneer, innkeeper or flight master as their target
+start() people() M.advance(2) local function npc(slot, id, more) E.units[slot] = { name = "Npc" .. id, npc = true, guid = "Creature-0-1-1-1-" .. id .. "-0000000001" } end
+ok(row("Kira Stonewell") and row("Thalen Brightoak"), "everybody is listed") npc("nameplate1target", 2455) npc("nameplate4target", 6740) M.advance(2) ok(not row("Kira Stonewell") and not row("Thalen Brightoak") and row("Borin Deepforge"), "banker and innkeeper: left out")
+npc("nameplate2target", 8670) npc("nameplate3target", 352) M.advance(2) eq(#Mini.cands, 0, "auctioneer and flight master too") ok(Mini.ui.empty:IsShown() and Mini.ui.empty:GetText():find("busy"), "says why the list is empty") eq(W.WSW, nil, "no global") ok(not Core.ask("x", "motw", "en"), "nobody to ask")
+for k, who in pairs({ skipBank = "Kira Stonewell", skipInn = "Thalen Brightoak", skipAuction = "Borin Deepforge", skipFlight = "Maela Dawnford" }) do Core.S()[k] = false Core.changed() ok(row(who) and #Mini.cands == 1, k .. " off lists only them") Core.S()[k] = true end
+E.units.nameplate1target = nil M.advance(2) ok(not row("Kira Stonewell"), "still busy for a moment") M.advance(4) ok(row("Kira Stonewell"), "back when done")
+npc("nameplate1target", 777777) M.advance(2) ok(row("Kira Stonewell"), "another NPC does not matter") E.units.npc = E.units.nameplate1target E.fire("BANKFRAME_OPENED") M.advance(2) ok(not row("Kira Stonewell"), "learned a new banker") eq(E.WSWDB.npcs[777777], "bank", "saved") eq(Core.learned(), 1, "counted")
+E.units.npc = nil E.fire("AUCTION_HOUSE_SHOW") E.units.npc = { name = "Box", guid = "GameObject-0-1-1-1-55-01", npc = true } E.fire("AUCTION_HOUSE_SHOW") E.units.npc = { name = "Some", surname = "Player", guid = "Player-1-x" } E.fire("BANKFRAME_OPENED") eq(Core.learned(), 1, "things and players are not learned")
+npc("npc", 777778) E.fire("CONFIRM_BINDER", "Goldshire") eq(E.WSWDB.npcs[777778], "inn", "learned an innkeeper") npc("npc", 777779) E.fire("TAXIMAP_OPENED", 1) eq(E.WSWDB.npcs[777779], "flight", "learned a flight master") npc("npc", 2455) E.fire("AUCTION_HOUSE_SHOW") eq(E.WSWDB.npcs[2455], nil, "known ones stay")
+E.Enum = E.Enum or {} E.Enum.PlayerInteractionType = { Banker = 8, Merchant = 5, Auctioneer = 21, TaxiNode = 6, Binder = 20 } npc("npc", 777780) E.fire("PLAYER_INTERACTION_MANAGER_FRAME_SHOW", 5) eq(E.WSWDB.npcs[777780], nil, "a merchant is not learned") E.fire("PLAYER_INTERACTION_MANAGER_FRAME_SHOW", 21) eq(E.WSWDB.npcs[777780], "auction", "learned by the window type")
+start() unit("nameplate1", "Sanna", "Whitlock", "MAGE") npc("nameplate1target", 2455) E.issecretvalue = function(v) return type(v) == "string" and v:find("^Creature") ~= nil end M.advance(2) eq(select(2, Core.mages("stormwind")), 1, "a secret NPC never hides anybody") E.issecretvalue = nil
+M.advance(2) eq(select(2, Core.mages("stormwind")), 0, "busy mage: not for portals") eq(select(3, Core.mages("stormwind")), 1, "counted as busy") Core.S().miniTab = "portals" Mini.show(true) ok(Mini.ui.rows[1].what:GetText():find("busy"), "the city says so")
+do local seen = {} for kind, ids in pairs(W.NPCS) do ok(#ids > 20, kind .. " list") for _, id in ipairs(ids) do ok(not seen[id], "NPC " .. id .. " twice") seen[id] = true end end end
+
+-- only buffs or only portals
+start() people() unit("nameplate5", "Sanna", "Whitlock", "MAGE") M.advance(2) ok(Mini.ui.tabs.buffs:IsShown() and Mini.ui.tabs.portals:IsShown() and not Mini.ui.only:IsShown(), "both on: tabs")
+ok(Core.setOn("portals", false), "portals off") ok(not Core.setOn("buffs", false) and Core.on("buffs"), "one always stays on") ok(not Mini.ui.tabs.portals:IsShown() and Mini.ui.only:GetText() == "Buffs", "no tabs in the small window") Core.S().miniTab = "portals" Mini.refresh() ok(row("Kira Stonewell") and not Mini.ui.search:IsShown(), "always the buffs")
+W.UI.show(true) W.UI.selectTab("portals") ok(W.UI.activeTab == "buffs" and not W.UI.ui.tabs.portals:IsShown() and W.UI.ui.tabs.sentences:IsShown(), "no portals tab") eq(#W.UI.pages.sentences:Keys(), 5, "sentences: 4 buffs and thanks")
+E.SlashCmdList.WSW("portals") ok(W.UI.activeTab == "settings" and W.Settings.ui.contents.general:IsShown(), "/wsw portals leads to the switch") W.UI.ui.frame:Hide() E.SlashCmdList.WSW("tour") eq(#W.Tour.STEPS, 7, "tour without portals") W.Tour.stop(true)
+Core.setOn("portals", true) Core.setOn("buffs", false) M.advance(2) ok(not Mini.ui.frame:IsShown() or Mini.manual, "buffs off") Mini.show(false) M.advance(9) ok(not Mini.ui.frame:IsShown(), "does not open by itself") Mini.show(true) M.advance(2) ok(Mini.ui.frame:IsShown() and Mini.ui.search:IsShown() and Mini.ui.only:GetText() == "Portals", "portals only") eq(Mini.ui.next.en:GetAttribute("macrotext1"), "", "Ask next has nobody")
+W.UI.show(true) W.UI.selectTab("buffs") eq(W.UI.activeTab, "portals", "no buffs tab") eq(#W.UI.pages.sentences:Keys(), 4, "sentences: 3 portals and thanks") for _, p in ipairs({ "howto", "asking", "small" }) do W.Settings.open(p) local h = 0 for _, r in ipairs(W.Settings.ui.contents[p].rows) do ok(r:IsShown() == (r.kind ~= "buffs"), "rows about buffs are gone") end end
+W.Settings.ui.query = "level" W.Settings.refresh() ok(not W.Settings.ui.resultRows[1] or not W.Settings.ui.resultRows[1]:IsShown(), "nor found by the search") W.Settings.ui.query = nil W.UI.ui.frame:Hide() E.SlashCmdList.WSW("tour") eq(W.Tour.STEPS[1].key .. #W.Tour.STEPS, "portals2", "tour about portals only") W.Tour.next() W.Tour.next() ok(not W.Tour.step, "and it ends")
+W.Settings.resetPage("general") ok(Core.on("buffs") and Core.on("portals"), "reset switches both on") do local db = { settings = { lang = "en", askEN = true, buffsOn = false, portalsOn = false } } start({ db = db }) ok(Core.on("buffs"), "never both off") end
+
 -- names off
 start() E.cvars.nameplateShowFriendlyPlayers = "0" Mini.show(true) ok(Mini.ui.names:IsShown(), "names off: offers to switch them on") Mini.ui.names:Click() eq(E.cvars.nameplateShowFriendlyPlayers, "1", "switched on") ok(not Mini.ui.names:IsShown(), "and the hint is gone")
 -- secret values never crash

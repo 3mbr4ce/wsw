@@ -10,8 +10,9 @@ local TREE_W = 186
 
 local PAGES = {
   { key = "howto", name = "How to use WSW", desc = "WSW asks players near you for buffs and portals, so you do not have to type." },
-  { key = "general", name = "General", desc = "Language, look and the minimap button." },
+  { key = "general", name = "General", desc = "Language, look, and what you use WSW for." },
   { key = "asking", name = "Asking", desc = "How WSW talks to other players." },
+  { key = "busy", name = "Busy players", desc = "WSW can leave out players who are doing something else right now." },
   { key = "arrow", name = "Arrow", desc = "The arrow that shows you where a player is. Only you see it." },
   { key = "small", name = "Small window", desc = "When the small window opens and how big it is." },
   { key = "ignored", name = "Hidden players", desc = "Players that WSW leaves out of its lists." },
@@ -22,8 +23,9 @@ for _, p in ipairs(PAGES) do p.title = p.name BY[p.key] = p end
 
 -- which settings each page resets ("Reset this page")
 local RESET = {
-  general = { "look", "uiScale", "minimap", "minimapAngle" },
+  general = { "buffsOn", "portalsOn", "look", "uiScale", "minimap", "minimapAngle" },
   asking = { "minLevel", "thanks" },
+  busy = { "skipBank", "skipAuction", "skipInn", "skipFlight" },
   arrow = { "arrow", "arrowSize", "arrowFlash", "arrowColor" },
   small = { "open", "miniScale", "miniEscape" },
 }
@@ -40,6 +42,8 @@ local function newContent(parent)
   local c = CreateFrame("Frame", nil, parent)
   c.rows, c.y, c.refresh = {}, 0, {}
   function c:Add(frame, h)
+    self.top = self.top or self.y
+    frame.h = h
     frame:ClearAllPoints()
     frame:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -self.y)
     frame:SetPoint("RIGHT", self, "RIGHT", 0, 0)
@@ -50,7 +54,20 @@ local function newContent(parent)
     return frame
   end
   function c:OnRefresh(fn) self.refresh[#self.refresh + 1] = fn end
-  function c:Refresh() for _, fn in ipairs(self.refresh) do fn() end end
+  function c:Refresh()
+    for _, fn in ipairs(self.refresh) do fn() end
+    if not self.moves then return end
+    -- rows about something that is switched off (row.kind) make room
+    local y = self.top
+    for _, r in ipairs(self.rows) do
+      local on = not r.kind or Core.on(r.kind)
+      r:SetShown(on)
+      if on then r:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -y) y = y + r.h end
+    end
+    self:SetHeight(math.max(1, y))
+  end
+  -- this row is only there while "buffs" or "portals" is switched on
+  function c:Only(kind, r) r.kind, self.moves = kind, true end
   return c
 end
 
@@ -95,7 +112,8 @@ function build.howto(c)
   c:Add(head, 38)
   local quick = WSW.UI.quickChoices(c, 46)
   c.quick = quick
-  for _, r in ipairs(quick.rows) do r.noSearch = true c:Add(r, 46) end      -- the search finds them on their own pages
+  for _, r in ipairs(quick.rows) do r.noSearch = true c:Add(r, 46) end
+  c:Only("buffs", quick.rows[3])      -- the search finds them on their own pages
   c:OnRefresh(function()
     cards.Refresh() quick.Refresh()
     head.t:SetText(L("Four quick choices"))
@@ -108,6 +126,16 @@ function build.general(c)
   row(c, "Addon language", "The language of all WSW windows. It does not change your whispers.", lang)
   local look = T.seg(c, { "Modern", "Blizzard" }, function(i) S().look = i == 2 and "blizzard" or "modern" changed() end)
   row(c, "Look", "The colours of the windows.", look)
+  for _, k in ipairs({ "buffs", "portals" }) do
+    local tg
+    tg = T.toggle(c, function(on)
+      if not Core.setOn(k, on) then tg:Set(true) WSW.say(L("Buffs or portals: one of them always stays on.")) end
+      changed()
+    end)
+    if k == "buffs" then row(c, "Use WSW for buffs", "Off: everything about buffs is gone, and the small window no longer opens by itself.", tg)
+    else row(c, "Use WSW for portals", "Off: everything about portals is gone.", tg) end
+    c:OnRefresh(function() tg:Set(Core.on(k)) end)
+  end
   local size = T.slider(c, 160, 60, 150, 5, percent, function(v) S().uiScale = v changed() end)
   row(c, "Window size", "How big this window is.", size)
   toggleRow(c, "Minimap button", "Click: small window. Right-click: big window.", "minimap")
@@ -131,11 +159,21 @@ function build.asking(c)
   askToggle("en", "Ask in English", "Shows Ask EN, the English sentences and English thanks.")
   askToggle("de", "Ask in German", "Shows Ask DE, the German sentences and German thanks.")
   local level = T.slider(c, 200, 1, 60, 1, WSW.UI.levelLabel, function(v) S().minLevel = v changed() end)
-  row(c, "Lowest level for buffs", "WSW asks nobody below this level for buffs. Not for portals.", level)
+  c:Only("buffs", row(c, "Lowest level for buffs", "WSW asks nobody below this level for buffs. Not for portals.", level))
   c:OnRefresh(function() level:Set(tonumber(S().minLevel) or 1) end)
   toggleRow(c, "Say thanks", "Thanks a player you asked, a few seconds after the buff or portal.", "thanks")
+  local note = CreateFrame("Frame", nil, c)
+  note.t = T.wrap(T.text(note, 11.5, "dim"), 640)
+  note.t:SetPoint("TOPLEFT", 12, -8)
+  note.t:SetJustifyV("TOP")
+  c.note = note
+  c:Add(note, 46)
+  c:OnRefresh(function()
+    note.t:SetText(T.color(L("Please note:"), "gold") .. " " .. L("A wrong \"thanks\" can happen, because the game does not always tell addons who helped you.")
+      .. "\n" .. T.color(L("My trick:"), "gold") .. " " .. L("Just whisper \"wrong chat\" or \"mistell\" afterwards, in German \"fc\" (falscher Chat)."))
+  end)
   local key = T.text(c, 12, "gold", "RIGHT")
-  row(c, "Key for Ask next", "Set it in the game menu: Options, Keybindings, WSW.", key)
+  c:Only("buffs", row(c, "Key for Ask next", "Set it in the game menu: Options, Keybindings, WSW.", key))
   c:OnRefresh(function()
     local k
     for _, l in ipairs(Core.langs()) do
@@ -143,6 +181,25 @@ function build.asking(c)
       if b then k = (k and k .. ", " or "") .. l:upper() .. ": " .. b end
     end
     key:SetText(k or L("Not set"))
+  end)
+end
+
+function build.busy(c)
+  toggleRow(c, "Skip players at the bank", "They have a banker as their target.", "skipBank")
+  toggleRow(c, "Skip players at the auction house", "They have an auctioneer as their target.", "skipAuction")
+  toggleRow(c, "Skip players at an innkeeper", "They have an innkeeper as their target.", "skipInn")
+  toggleRow(c, "Skip players at a flight master", "They have a flight master as their target.", "skipFlight")
+  local note = CreateFrame("Frame", nil, c)
+  note.t = T.wrap(T.text(note, 12, "dim"), 650)
+  note.t:SetPoint("TOPLEFT", 12, -12)
+  note.t:SetJustifyV("TOP")
+  c.note = note
+  c:Add(note, 120)
+  c:OnRefresh(function()
+    local n = Core.learned()
+    note.t:SetText(L("WSW leaves these players out for buffs and portals. They come back a few seconds after they are done.")
+      .. "\n\n" .. L("WSW learns: use a banker, auctioneer or flight master it does not know yet, or make an inn your home, and it remembers them.")
+      .. "\n\n" .. (n == 0 and L("Nothing new learned so far.") or n == 1 and L("1 new NPC learned so far.") or L("%d new NPCs learned so far.", n)))
   end)
 end
 
@@ -189,7 +246,7 @@ end
 
 function build.small(c)
   local open = T.dropdown(c, 170, {}, function(_, k) S().open = k changed() end)
-  row(c, "Opens by itself", "When somebody near you can give you a missing buff. Never during a fight.", open)
+  c:Only("buffs", row(c, "Opens by itself", "When somebody near you can give you a missing buff. Never during a fight.", open))
   local size = T.slider(c, 160, 60, 150, 5, percent, function(v) S().miniScale = v changed() end)
   row(c, "Size", "How big the small window is.", size)
   toggleRow(c, "Close with Escape", "The Escape key closes the small window. Off: it stays open.", "miniEscape")
@@ -402,7 +459,7 @@ local function search(q)
     local c = content(p.key)
     c:Refresh()
     for _, r in ipairs(c.rows) do
-      local text = not r.noSearch and r.title and r.title:GetText()
+      local text = not r.noSearch and (not r.kind or Core.on(r.kind)) and r.title and r.title:GetText()
       if text and text:lower():find(q, 1, true) then
         hits[#hits + 1] = { page = p, title = r.title:GetText(),
           desc = r.desc:GetText() }

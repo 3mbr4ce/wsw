@@ -6,13 +6,14 @@ local Core = {}
 WSW.Core = Core
 local L = function(...) return WSW.L(...) end
 
-WSW.VERSION = "1.0"
+WSW.VERSION = "1.1"
 WSW.TAGLINE = "Whisper Some Wishes"
 
 Core.SESSION = 3600        -- a player is asked once per buffing session: again after one hour
 Core.ROW_WAIT = 120        -- no reaction: the row leaves after 2 minutes
 Core.ROW_REPLY = 300       -- a reply keeps the row for 5 minutes
 Core.ROW_GAVE = 10         -- "Gave you Kings" stays for 10 seconds
+Core.BUSY = 4              -- seconds a player still counts as busy after they let go of the banker
 Core.GRACE = 6             -- seconds a player stays listed after the game lost sight of them
 Core.DUE = 600             -- a one-hour buff counts as missing when 10 minutes are left
 Core.GIVE_WINDOW = 900     -- a buff this long after asking still counts as the answer
@@ -130,13 +131,15 @@ Core.DEFAULTS = {
   thanks = true,
   tip = "off",            -- the tip offered in a portal whisper
   miniTab = "buffs",
+  buffsOn = true, portalsOn = true,       -- the two halves of WSW, at least one stays on
+  skipAuction = true, skipBank = true, skipInn = true, skipFlight = true,   -- leave out players who are busy with these NPCs
 }
 
 function Core.initDB()
   if type(WSWDB) ~= "table" then WSWDB = {} end
   local db = WSWDB
   db.v = 1
-  for _, k in ipairs({ "settings", "own", "mode", "ignored", "asked", "chars" }) do
+  for _, k in ipairs({ "settings", "own", "mode", "ignored", "asked", "chars", "npcs" }) do
     if type(db[k]) ~= "table" then db[k] = {} end
   end
   local s = db.settings
@@ -146,6 +149,7 @@ function Core.initDB()
   end
   for k, v in pairs(Core.DEFAULTS) do if s[k] == nil then s[k] = v end end
   if not s.askEN and not s.askDE then s.askEN = true end
+  if not s.buffsOn and not s.portalsOn then s.buffsOn = true end
   for _, l in ipairs({ "en", "de" }) do
     if type(db.own[l]) ~= "table" then db.own[l] = {} end
     if type(db.mode[l]) ~= "table" then db.mode[l] = {} end
@@ -167,6 +171,17 @@ function Core.setAsk(lang, on)
   local mine, other = lang == "en" and "askEN" or "askDE", lang == "en" and "askDE" or "askEN"
   s[mine] = on and true or false
   if not on and not s[other] then s[mine] = true return false end   -- one language always stays on
+  Core.changed()
+  return true
+end
+
+-- "buffs" or "portals": is this half of WSW switched on?
+function Core.on(kind) return Core.S()[kind .. "On"] ~= false end
+function Core.setOn(kind, on)
+  local other = kind == "buffs" and "portals" or "buffs"
+  if not on and not Core.on(other) then return false end            -- one of the two always stays on
+  Core.S()[kind .. "On"] = on and true or false
+  if WSW.Tour then WSW.Tour.stop(true) end                          -- its steps have changed
   Core.changed()
   return true
 end
@@ -360,6 +375,7 @@ end
 -- the wanted buffs you do not have (or that run out soon), in asking order
 function Core.missing()
   local out = {}
+  if not Core.on("buffs") then return out end
   for _, b in ipairs(Core.BUFFS) do if Core.wants(b.key) and Core.isMissing(b.key) then out[#out + 1] = b end end
   return out
 end
@@ -379,6 +395,37 @@ for i = 1, 4 do units[#units + 1] = "party" .. i end
 for i = 1, 40 do units[#units + 1] = "raid" .. i end
 local GIVERS = { DRUID = true, PRIEST = true, PALADIN = true, MAGE = true, WARLOCK = true, SHAMAN = true }
 
+-- Busy players: they have a banker, an auctioneer, an innkeeper or a flight master as a target
+local BUSY = { auction = "skipAuction", bank = "skipBank", inn = "skipInn", flight = "skipFlight" }
+local npcKind = {}
+for kind, ids in pairs(WSW.NPCS) do for _, id in ipairs(ids) do npcKind[id] = kind end end
+
+-- the number of an NPC; nil for players, things, and when the game keeps it secret
+function Core.npcId(unit)
+  if not Yes(call(UnitExists, unit)) or Yes(call(UnitIsPlayer, unit)) then return nil end
+  local id = UnitCreatureID and Num(call(UnitCreatureID, unit))
+  if id then return id end
+  local guid = Str(call(UnitGUID, unit))
+  return guid and tonumber(guid:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-"))
+end
+function Core.npcKind(id) return id and (npcKind[id] or WSWDB.npcs[id]) or nil end
+-- what keeps a player busy right now: "auction", "bank", "inn", "flight" or nil. Only what you want to skip counts.
+function Core.busy(p)
+  if Core.demo or not p.busy or GetTime() - p.busyT > Core.BUSY then return nil end
+  return Core.S()[BUSY[p.busy]] and p.busy or nil
+end
+
+-- you use an NPC yourself: WSW remembers what it is
+function Core.learn(kind)
+  local id = Core.npcId("npc")
+  if not id or Core.npcKind(id) then return end
+  WSWDB.npcs[id] = kind
+  local name = Str((call(UnitName, "npc"))) or "?"
+  WSW.say(kind == "auction" and L("Learned: %s is a new auctioneer.", name) or kind == "bank" and L("Learned: %s is a new banker.", name)
+    or kind == "inn" and L("Learned: %s is a new innkeeper.", name) or L("Learned: %s is a new flight master.", name))
+end
+function Core.learned() local n = 0 for _ in pairs(WSWDB.npcs) do n = n + 1 end return n end
+
 local function look(unit, t)
   if not Yes(call(UnitExists, unit)) or not Yes(call(UnitIsPlayer, unit)) or Yes(call(UnitIsUnit, unit, "player")) then return end
   local _, class = call(UnitClass, unit)
@@ -394,6 +441,8 @@ local function look(unit, t)
   if not p then order = order + 1 p = { name = name, first = order } Core.seen[name] = p end
   p.class, p.level, p.guid, p.t, p.unit = class, Num(call(UnitLevel, unit)) or 0, Str(call(UnitGUID, unit)), t, unit
   if p.guid then Core.byGuid[p.guid] = name end
+  local kind = Core.npcKind(Core.npcId(unit .. "target"))
+  if kind then p.busy, p.busyT = kind, t end
 end
 
 function Core.scanPlayers()
@@ -513,6 +562,16 @@ function Core.tooLowNear()
   return false
 end
 
+-- is somebody near you left out only because they are busy?
+function Core.busyNear()
+  for _, b in ipairs(Core.missing()) do
+    for name, p in pairs(Core.seen) do
+      if canGive(p, b) and Core.busy(p) and not Core.askRec(name, "buffs") and not Core.isIgnored(name) then return true end
+    end
+  end
+  return false
+end
+
 -- Candidates for buffs: { name, class, key }, the next one to ask first. Each player gets one buff to be asked for.
 -- Buffs already asked for go to the end of a player's options, so a second paladin is asked for the other blessing.
 -- A paladin whose blessing is on you is not asked for another one: it would replace the first.
@@ -533,7 +592,7 @@ function Core.buffCandidates()
   end
   local people = {}
   for name, p in pairs(Core.seen) do
-    if not Core.askRec(name, "buffs") and not Core.isIgnored(name) 
+    if not Core.askRec(name, "buffs") and not Core.isIgnored(name) and not Core.busy(p)
       and not (p.class == "PALADIN" and (blessed[name] or p.guid and blessed[p.guid])) then people[#people + 1] = p end
   end
   table.sort(people, function(a, b) return a.first < b.first end)
@@ -572,11 +631,12 @@ function Core.giversText(b)
   return table.concat(out, ", ")
 end
 
--- the mages who can open a portal to this city, near ones first
+-- the mages who can open a portal to this city, near ones first; how many are near; how many are near but busy
 function Core.mages(key)
-  local p, out, near = Core.PORTAL[key], {}, 0
+  local p, out, near, busy = Core.PORTAL[key], {}, 0, 0
   local function add(m, far)
     if m.class == "MAGE" and m.level >= p.min and not Core.askRec(m.name, "portals") and not Core.isIgnored(m.name) then
+      if not far and Core.busy(m) then busy = busy + 1 return end
       out[#out + 1] = { name = m.name, class = "MAGE", level = m.level, key = key, far = far, first = m.first or 0 }
       if not far then near = near + 1 end
     end
@@ -588,12 +648,13 @@ function Core.mages(key)
     if a.first ~= b.first then return a.first < b.first end
     return a.name < b.name
   end)
-  return out, near
+  return out, near, busy
 end
 
 -- the rows of players already asked: gave, replied, waiting
 function Core.askedRows(kind)
   local out, t = {}, Core.now()
+  if not Core.on(kind) then return out end
   for name, a in pairs(Core.asked()) do
     local r = Core.askRec(name, kind)
     if r and not Core.isIgnored(name) then
@@ -871,12 +932,23 @@ function Core.tick()
   if WSW.Mini then WSW.Mini.tick() end
 end
 
+-- what the window that just opened says about the NPC
+local WINDOW = { Banker = "bank", CharacterBanker = "bank", Auctioneer = "auction", TaxiNode = "flight", Binder = "inn" }
+local OPENED = { BANKFRAME_OPENED = "bank", AUCTION_HOUSE_SHOW = "auction", TAXIMAP_OPENED = "flight", CONFIRM_BINDER = "inn" }
+local function windowKind(event, id)
+  if OPENED[event] then return OPENED[event] end
+  local types = Enum and Enum.PlayerInteractionType
+  id = types and Num(id)
+  if id then for name, kind in pairs(WINDOW) do if types[name] == id then return kind end end end
+end
+
 function Core.start()
   local f = CreateFrame("Frame")
   Core.frame = f
   for _, e in ipairs({ "UNIT_AURA", "CHAT_MSG_WHISPER", "WHO_LIST_UPDATE", "PLAYER_ENTERING_WORLD", "PLAYER_REGEN_DISABLED",
     "PLAYER_REGEN_ENABLED", "PLAYER_UPDATE_RESTING", "ZONE_CHANGED_NEW_AREA", "PLAYER_TALENT_UPDATE", "PLAYER_SPECIALIZATION_CHANGED",
-    "TRAIT_CONFIG_UPDATED", "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "PLAYER_TARGET_CHANGED" }) do pcall(f.RegisterEvent, f, e) end
+    "TRAIT_CONFIG_UPDATED", "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "PLAYER_TARGET_CHANGED",
+    "PLAYER_INTERACTION_MANAGER_FRAME_SHOW", "BANKFRAME_OPENED", "AUCTION_HOUSE_SHOW", "TAXIMAP_OPENED", "CONFIRM_BINDER" }) do pcall(f.RegisterEvent, f, e) end
   f:SetScript("OnEvent", function(_, event, ...)
     if event == "UNIT_AURA" then
       if (...) == "player" and not f.auraSoon then
@@ -887,6 +959,9 @@ function Core.start()
       local _, sender = ...
       Core.gotWhisper(Str(sender), Str((select(12, ...))))
     elseif event == "WHO_LIST_UPDATE" then Core.whoResult()
+    elseif event == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" or OPENED[event] then
+      local kind = windowKind(event, (...))
+      if kind then Core.learn(kind) end
     elseif event == "PLAYER_ENTERING_WORLD" then
       local login, reload = ...
       WSW.Mini.dismissed = nil

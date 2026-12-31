@@ -284,6 +284,8 @@ function Mini.create()
   ui.tabs = { buffs = headTab(top, "buffs"), portals = headTab(top, "portals") }
   ui.tabs.buffs:SetPoint("LEFT", logo, "RIGHT", 8, 0)
   ui.tabs.portals:SetPoint("LEFT", ui.tabs.buffs, "RIGHT", 0, 0)
+  ui.only = T.text(top, 14, "gold")          -- instead of the tabs, when buffs or portals are switched off
+  ui.only:SetPoint("LEFT", logo, "RIGHT", 12, 0)
   ui.close = T.closeButton(top, 20)
   ui.close:SetPoint("RIGHT", -9, 0)
   ui.close.onClick = function() Mini.dismissed, Mini.manual = true, nil f:Hide() end
@@ -401,6 +403,8 @@ function Mini.refresh(auto)
   if not f:IsShown() then armNext(cands) return end
   local langs = Core.langs()
   local tab = Core.S().miniTab == "portals" and "portals" or "buffs"
+  local both = Core.on("buffs") and Core.on("portals")
+  if not both then tab = Core.on("buffs") and "buffs" or "portals" end
   local list = {}
   if tab == "buffs" then
     for _, c in ipairs(cands) do
@@ -409,7 +413,7 @@ function Mini.refresh(auto)
   else
     for _, p in ipairs(Core.cities()) do
       if Core.wantsCity(p.key) then
-        local m, near = Core.mages(p.key)
+        local m, near, busy = Core.mages(p.key)
         local what
         -- their levels, the one who is asked next first
         local lv = {}
@@ -417,7 +421,7 @@ function Mini.refresh(auto)
         if near > 3 then lv[4] = "..." end
         lv = "Lv " .. table.concat(lv, ", ")
         if near == 1 then what = L("1 mage near you") .. ": " .. lv elseif near > 1 then what = L("%d mages near you", near) .. ": " .. lv
-        elseif #m == 0 then what = L("No level %d mage near you", p.min) end
+        elseif #m == 0 then what = busy > 0 and L("The mage near you is busy") or L("No level %d mage near you", p.min) end
         if #m > near then
           what = near > 0 and L("%d near you", near) .. ": " .. lv .. ", " .. L("%d in the city", #m - near) or L("%d mages in the city", #m - near)
         end
@@ -441,7 +445,10 @@ function Mini.refresh(auto)
     b.label:SetText(L(key == "buffs" and "Buffs" or "Portals"))
     b:SetWidth(math.floor((b.label:GetStringWidth() or 40) + 28))
     b:SetOn(key == tab)
+    b:SetShown(both)
   end
+  ui.only:SetShown(not both)
+  ui.only:SetText(L(tab == "buffs" and "Buffs" or "Portals"))
   local blocked = Core.chatBlocked()
   local missing = Core.missing()
   local info
@@ -470,6 +477,7 @@ function Mini.refresh(auto)
   ui.names:SetShown(not names)
   if none or not names then
     ui.empty:SetText(names and Core.tooLowNear() and L("Only players below level %d can give you these right now. You set this level in Settings, Asking.", Core.S().minLevel)
+      or names and Core.busyNear() and L("Players who can help are busy at the bank or a similar place. WSW waits until they are done.")
       or names and L("Nobody near you can give you these right now. WSW keeps looking.")
       or L("WSW finds players by the names over their heads. They are switched off."))
     ui.empty:ClearAllPoints() ui.empty:SetPoint("TOPLEFT", 12, -y - 4)

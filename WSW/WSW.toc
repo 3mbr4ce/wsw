@@ -3,7 +3,7 @@
 ## Notes: Asks players near you for buffs and portals: one click targets, marks and whispers, in English or German, and says thanks (/wsw).
 ## Notes-deDE: Fragt Spieler in deiner Nähe nach Buffs und Portalen: ein Klick wählt an, markiert und flüstert, auf Deutsch oder Englisch, und bedankt sich (/wsw).
 ## Author: 3mbr4ce
-## Version: 1.0
+## Version: 1.1
 ## X-License: All Rights Reserved
 ## X-Website: https://linktr.ee/3mbr4ce
 ## SavedVariables: WSWDB
@@ -13,6 +13,7 @@
 
 WSW_Locale.lua
 WSW_Sentences.lua
+WSW_NPCs.lua
 WSW_Theme.lua
 WSW_Core.lua
 WSW_Mini.lua

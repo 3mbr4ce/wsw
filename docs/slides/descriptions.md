@@ -1,4 +1,4 @@
-# WSW 1.0: slide descriptions
+# WSW 1.1: slide descriptions
 
 One line per slide, in order, ready to paste on CurseForge.
 
@@ -10,18 +10,18 @@ One line per slide, in order, ready to paste on CurseForge.
 6. WSW switches on the buffs your class needs. Change all 16 for each character.
 7. Ask mages for a portal, search the whole city, and offer a tip if you like.
 8. Short whispers in English and German: use the template or write your own.
-9. Languages, level, looks and hidden players: clear settings, saved right away.
+9. Skip busy players, use only buffs or only portals, and set everything else your way.
 10. All features, commands and links on one page.
 
 | Slide | File |
 |---|---|
-| 1 | `wsw-1.0-01-cover.png` |
-| 2 | `wsw-1.0-02-quick-start.png` |
-| 3 | `wsw-1.0-03-small-window.png` |
-| 4 | `wsw-1.0-04-one-click.png` |
-| 5 | `wsw-1.0-05-who-was-asked.png` |
-| 6 | `wsw-1.0-06-buffs.png` |
-| 7 | `wsw-1.0-07-portals.png` |
-| 8 | `wsw-1.0-08-sentences.png` |
-| 9 | `wsw-1.0-09-settings.png` |
-| 10 | `wsw-1.0-10-everything.png` |
+| 1 | `wsw-1.1-01-cover.png` |
+| 2 | `wsw-1.1-02-quick-start.png` |
+| 3 | `wsw-1.1-03-small-window.png` |
+| 4 | `wsw-1.1-04-one-click.png` |
+| 5 | `wsw-1.1-05-who-was-asked.png` |
+| 6 | `wsw-1.1-06-buffs.png` |
+| 7 | `wsw-1.1-07-portals.png` |
+| 8 | `wsw-1.1-08-sentences.png` |
+| 9 | `wsw-1.1-09-settings.png` |
+| 10 | `wsw-1.1-10-everything.png` |

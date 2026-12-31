@@ -14,11 +14,17 @@
 * **Easy start**: a welcome page and a one-minute tour with made-up players show you how it works. Nothing is whispered during the tour.
 * **One click**: targets the player, shows an arrow over them that only you see, and whispers. **Ask next** goes through the players one by one and can be put on a key. Click a player's class icon to only find them, without a whisper.
 * **Nobody gets spammed**: every player is asked once per hour, also after a relog. You see who was asked, who replied and who buffed you. Every row shows the player's level, and you can choose the lowest level to ask for buffs, for example only 60.
+* **No bothering busy people**: players at the bank, the auction house, an innkeeper or a flight master are left out until they are done. Four switches let you choose, and WSW learns NPCs it does not know yet.
+* **Only buffs or only portals**: switch off the half you do not need.
 * **Your class**: WSW switches on the buffs your class needs. You can change all 16 of them for each character.
 
 
 * **Short whispers**: 5 for every buff and portal, picked at random. Use the template or write your own.
 * **Says thanks**: a few seconds after somebody you asked has helped you.
+
+> **Please note:** a wrong "thanks" can happen. The game does not always tell addons who cast a buff or opened a portal. Then WSW goes by who you asked, and may thank a player although somebody else helped you. You can switch the automatic thanks off in Settings, Asking.
+>
+> **My trick:** if it happens, just whisper "wrong chat" or "mistell" afterwards, or "fc" (falscher Chat) in German.
 
 
 * **Portals**: ask mages for your faction's three cities, search the whole city for mages, and offer a tip if you like.
@@ -36,7 +42,7 @@
 ***
 ## Install
 
-Unzip `WSW-1.0.zip` into `_forever_/Interface/AddOns/` and start the game. You need a full restart, not only /reload.
+Unzip `WSW-1.1.zip` into `_forever_/Interface/AddOns/` and start the game. You need a full restart, not only /reload.
 
 ***
 ## How it works

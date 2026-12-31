@@ -44,7 +44,7 @@ def main():
             g.run(f'UI.show(true) UI.selectTab("{t}")'); shot(g, f'big-{t}-{lang}', BIG)
         g.run('UI.pages.buffs.all = true UI.selectTab("buffs")'); shot(g, f'big-buffs-all-{lang}', BIG)
         g.run('Core.ignore("Kira Stonewell", "always", "PRIEST") Core.ignore("Sanna Whitlock", "hour", "MAGE") M.advance(130)')
-        for t in ('general', 'asking', 'arrow', 'small', 'ignored', 'data'):
+        for t in ('howto', 'general', 'asking', 'busy', 'arrow', 'small', 'ignored', 'data'):
             g.run(f'W.Settings.open("{t}")'); shot(g, f'set-{t}-{lang}', BIG)
         g.run('E.WSWDB.settings.setupDone = false UI.show(true)'); shot(g, f'first-{lang}', BIG)
         g = boot(lang=lang, both=False, look='blizzard'); shot(g, f'mini-one-{lang}', MINI)

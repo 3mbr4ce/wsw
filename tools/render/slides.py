@@ -72,7 +72,7 @@ run('Core.S().tip = "50s" Mini.refresh() Mini.ui.rows[1].ask[1]:Click() M.advanc
 SAID = list(g.lua.eval('SAID').values()); print(SAID)
 for t in ('buffs', 'portals', 'sentences'): big(g, 'big-' + t, t)
 run('Core.ignore("Kira Stonewell", "always", "PRIEST") Core.ignore("Sanna Whitlock", "hour", "MAGE") M.advance(130)')
-for k in ('howto', 'general', 'asking', 'arrow', 'small', 'ignored', 'data'): setting(g, 'set-' + k, k)
+for k in ('howto', 'general', 'asking', 'busy', 'arrow', 'small', 'ignored', 'data'): setting(g, 'set-' + k, k)
 g = ready(lang='de'); P['mini-de'] = snap(g, MINI); big(g, 'big-de', 'buffs')
 g = ready(look='blizzard'); P['mini-blizzard'] = snap(g, MINI); big(g, 'big-blizzard', 'buffs')
 for k in P: print(k, [round(v) for v in P[k].rect[2:]], end='  ')
@@ -183,6 +183,7 @@ title(c, 'Who can buff you?', 'WSW knows what you are missing and lists the play
 put(c, P['mini'], 60, 196, 2.2)
 notes(c, 960, 214, 860, (('Opens by itself', 'The small window comes up when somebody near you has a buff for you. It closes for every fight.'),
     ('One buff per player', 'Two paladins near you? WSW asks one for Kings and the other for Might.'),
+    ('Skips busy players', 'Somebody at the bank, the auction house, an innkeeper or a flight master is left out until they are done.'),
     ('Levels at a glance', 'Every row shows the level. You can also set the lowest level to ask, for example only 60.'),
     ('Ask next', 'Goes through the list one player at a time. Put it on a key if you like.'),
     ('English or German', 'Choose how you want to ask: in English, in German or both.')))
@@ -243,10 +244,10 @@ save(c, 8, 'sentences')
 # 9 settings
 c = scene(8)
 title(c, 'You decide', 'Clear settings with a search, and everything is saved right away.')
-for i, (k, s) in enumerate((('asking', 'Ask in English, German or both, and only from the level you like.'), ('ignored', 'Hide a player for 1 hour, today or always. Bring them back any time.'),
-                            ('general', 'Two languages, two looks, and any size you want.'), ('small', 'Choose when the small window opens and how it closes.'))):
+for i, (k, s) in enumerate((('asking', 'Ask in English, German or both, and only from the level you like.'), ('busy', 'Leave out players who are busy. WSW also learns new NPCs.'),
+                            ('general', 'Use only buffs or only portals. Two languages, two looks.'), ('ignored', 'Hide a player for 1 hour, today or always. Bring them back any time.'))):
     x, y = 60 + i % 2 * 912, 176 + i // 2 * 432
-    put(c, P['set-' + k], x, y, 1.25, (190, 46, 710, 290)); write(c, x + 2, y + 372, s, 22, INK)
+    put(c, P['set-' + k], x, y, 1.25, (190, 46, 710, 277)); write(c, x + 2, y + 358, s, 22, INK)
 save(c, 9, 'settings')
 
 # 10 everything
@@ -257,9 +258,9 @@ for x, k, t in ((60, 'mini-blizzard', 'Blizzard look'), (500, 'mini-de', 'German
 ALL = ['Finds buffers near you', 'Target, arrow and whisper', 'Ask next, also on a key', 'Class icon: find only', 'Asked once per hour',
        'Shows replies and buffs', 'Says thanks by itself', 'Kings and Might shared out', '16 buffs per character', 'Reminder at 10 minutes',
        'Portals to three cities', 'Mage search in the city', 'Optional tip', 'Lowest level for buffs', 'Own sentences',
-       'Hidden players', 'Arrow size, colour, light', 'Guided tour']
+       'Hidden players', 'Arrow size, colour, light', 'Guided tour', 'Skips busy players', 'Learns new bankers and co', 'Only buffs or only portals']
 write(c, 60, 640, 'All features', 30, GOLD, HEAD)
-for i, t in enumerate(ALL): write(c, 60 + i // 6 * 300, 694 + i % 6 * 42, t, 22, INK)
+for i, t in enumerate(ALL): write(c, 60 + i // 7 * 300, 694 + i % 7 * 42, t, 22, INK)
 write(c, 1010, 190, 'Commands', 30, GOLD, HEAD)
 CMD = [('/wsw', 'open or close the small window'), ('/wsw settings', 'open the big window'), ('/wsw buffs', 'also portals, sentences, hidden'),
        ('/wsw tour', 'the guided tour'), ('/wsw reset-window', 'put both windows back'), ('/wsw about', "WSW in the game's options"), ('/wsw help', 'list all commands')]
@@ -272,7 +273,7 @@ save(c, 10, 'everything')
 # ------------------------------------------------------------------ single windows, 2x
 for i, (k, n) in enumerate([('welcome', 'welcome'), ('mini', 'small-window'), ('got', 'small-window-asked'), ('portals', 'small-window-portals'), ('city', 'small-window-city-search'),
         ('mini-de', 'small-window-german'), ('mini-blizzard', 'small-window-blizzard-look'), ('tour', 'tour'), ('big-buffs', 'buffs'), ('big-portals', 'portals'), ('big-sentences', 'sentences'), ('big-de', 'buffs-german'),
-        ('set-howto', 'settings-how-to-use-wsw'), ('set-general', 'settings-general'), ('set-asking', 'settings-asking'), ('set-arrow', 'settings-arrow'),
+        ('set-howto', 'settings-how-to-use-wsw'), ('set-general', 'settings-general'), ('set-asking', 'settings-asking'), ('set-busy', 'settings-busy-players'), ('set-arrow', 'settings-arrow'),
         ('set-small', 'settings-small-window'), ('set-ignored', 'settings-hidden-players'), ('set-data', 'settings-data-and-help')], 1):
     l, b, w, h = P[k].rect
     d = np.zeros((round(h * 2), round(w * 2), 3), np.float32) + .08

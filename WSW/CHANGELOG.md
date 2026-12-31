@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1
+
+### Busy players
+* WSW leaves out players who are busy at the bank, the auction house, an innkeeper or a flight master. It sees that by the NPC they have as their target. They come back a few seconds after they are done.
+* Four switches on the new page Settings, Busy players: one for each place.
+* WSW learns. Use a banker, auctioneer or flight master it does not know yet, or make an inn your home, and it remembers that NPC.
+
+### Only buffs or only portals
+* Settings, General has two new switches: use WSW for buffs, and use WSW for portals. What you switch off disappears everywhere, and the small window then needs no tabs. One of the two always stays on.
+* Your sentences and choices come back when you switch it on again.
+
+### Thanks
+* A note under "Say thanks" in Settings, Asking: a wrong "thanks" can happen, and my trick for it.
+
 ## 1.0
 
 First release.
