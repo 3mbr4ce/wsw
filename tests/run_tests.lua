@@ -129,7 +129,7 @@ local n = 0 for _ in pairs(to) do n = n + 1 end eq(n, 1, "Ask next asks exactly 
 -- hide players
 start() people() M.advance(2) row("Kira Stonewell").x:Click() ok(not row("Kira Stonewell"), "x hides") M.advance(3590) ok(not row("Kira Stonewell"), "still hidden") M.advance(20) ok(row("Kira Stonewell"), "back after an hour")
 row("Kira Stonewell").x:Click("RightButton") ok(W.Theme.pop:IsShown(), "right-click opens the menu") W.Theme.pop.items[3]:Click() eq(Core.ignoredList()["Kira Stonewell"].till, 0, "always")
-W.UI.show(true) W.Settings.open("ignored") local list = W.Settings.ui.contents.ignored.list ok(list[1]:IsShown() and list[1].left:GetText() == "Always", "listed in Settings")
+W.UI.show(true) W.Settings.open("ignored") local list = W.Settings.ui.contents.ignored.list ok(list[1]:IsShown() and list[1].left:GetText() == "Always", "listed in Settings") ok(W.Settings.ui.contents.ignored.warn:IsShown() ~= nil and W.Settings.ui.contents.ignored.warn.title:GetText():find("NOT"), "red box: not the game's ignore list")
 list[1].back:Click() M.advance(1) ok(row("Kira Stonewell"), "Bring back") Core.ignore("Kira Stonewell", "today", "PRIEST") ok(Core.ignoredList()["Kira Stonewell"].till > Core.now(), "today")
 
 -- who is not listed
@@ -262,7 +262,7 @@ for _, k in ipairs({ "off", "5g" }) do Core.S().tip = k ok(not Core.sentence("en
 start() unit("nameplate1", "Kira", "Stonewell", "PRIEST", 58) unit("nameplate2", "Odd", "Druid", "DRUID", -1) M.advance(2)
 eq(what("Kira Stonewell"), "Lv 58, Fortitude", "level in the row") eq(what("Odd Druid"), "Lv ??, Mark of the Wild", "hidden level")
 eq(Core.giversText(Core.BUFF.fort), "Kira Stonewell (Lv 58)", "level in the big window")
-row("Kira Stonewell").ask[1]:Click() E.units.nameplate1 = nil M.advance(200) eq(Core.hiddenPlayers()[1].level, 58, "level remembered in Ignored players")
+row("Kira Stonewell").ask[1]:Click() E.units.nameplate1 = nil M.advance(200) eq(Core.hiddenPlayers()[1].level, 58, "level remembered in Hidden players")
 for k, v in pairs({ stormwind = { 40, 20 }, ironforge = { 40, 20 }, darnassus = { 50, 30 }, orgrimmar = { 40, 20 }, undercity = { 40, 20 }, thunderbluff = { 50, 30 } }) do eq(Core.PORTAL[k].min, v[1], k .. " portal") eq(Core.PORTAL[k].tp, v[2], k .. " teleport") end
 -- names off
 start() E.cvars.nameplateShowFriendlyPlayers = "0" Mini.show(true) ok(Mini.ui.names:IsShown(), "names off: offers to switch them on") Mini.ui.names:Click() eq(E.cvars.nameplateShowFriendlyPlayers, "1", "switched on") ok(not Mini.ui.names:IsShown(), "and the hint is gone")
@@ -272,7 +272,7 @@ start() E.issecretvalue = function(v) return v == "Kira" or v == 60 end people()
 M.reset() E = M.newClient({ first = "Aric", surname = "Vale" }) W = M.load(E, "WSW") M.combat = true E.fire("ADDON_LOADED", "WSW") E.fire("PLAYER_LOGIN") E.SlashCmdList.WSW("")
 ok(not W.UI.ui.frame, "waits for the end of the fight") M.combat = false E.fire("PLAYER_REGEN_ENABLED") ok(W.UI.ui.frame ~= nil and W.UI.ui.frame:IsShown(), "then starts") E.fire("PLAYER_REGEN_ENABLED")
 -- commands, delete, options page
-start() for _, c in ipairs({ "settings", "buffs", "ignored", "about", "help", "reset-window", "" }) do E.SlashCmdList.WSW(c) end
+start() for _, c in ipairs({ "settings", "buffs", "ignored", "hidden", "about", "help", "reset-window", "" }) do E.SlashCmdList.WSW(c) end
 E.optionsPanel:GetScript("OnShow")(E.optionsPanel) W.Settings.deleteAll() ok(W.UI.pages.first:IsShown() and not Core.S().setupDone, "delete everything starts fresh")
 local un = {} for k in pairs(M.unknown) do un[#un + 1] = k end table.sort(un) if os.getenv("V") then print("widget calls without a mock: " .. table.concat(un, " ")) end
 print(pass .. " passed, " .. fail .. " failed") os.exit(fail == 0 and 0 or 1)

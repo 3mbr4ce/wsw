@@ -26,7 +26,7 @@
 
 * **Portals**: ask mages for your faction's three cities, search the whole city for mages, and offer a tip if you like.
 * **English and German**: choose the language of the windows and the language of your whispers separately.
-* **Hide players**: for 1 hour, today or always. Bring them back in the settings.
+* **Hide players**: for 1 hour, today or always. Only inside WSW, nobody lands on your ignore list. Bring them back in the settings.
 
 ![Settings](https://raw.githubusercontent.com/3mbr4ce/wsw/main/docs/img/wsw-04-settings.png)
 
@@ -46,7 +46,7 @@ WSW looks at the players the game shows around you (names, target, mouseover, gr
 ## Commands
 
 * `/wsw` opens or closes the small window
-* `/wsw settings` opens the big window (also `/wsw buffs`, `/wsw portals`, `/wsw sentences`, `/wsw ignored`)
+* `/wsw settings` opens the big window (also `/wsw buffs`, `/wsw portals`, `/wsw sentences`, `/wsw hidden`)
 * `/wsw reset-window` puts both windows back
 * `/wsw about` opens WSW's page in the game's options
 * `/wsw help` lists all commands

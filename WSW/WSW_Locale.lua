@@ -39,7 +39,7 @@ local DE = {
   ["Search the whole city"] = "Ganze Stadt durchsuchen", ["Searching..."] = "Suche läuft...",
   ["Hide this player"] = "Spieler ausblenden", ["Hide %s"] = "%s ausblenden", ["For 1 hour"] = "Für 1 Stunde", ["Today"] = "Heute",
   ["Always"] = "Immer",
-  ["Click: hide for 1 hour. Right-click: choose how long. Bring players back in Settings, Ignored players."] = "Klick: 1 Stunde ausblenden. Rechtsklick: Dauer wählen. Zurückholen kannst du Spieler in den Einstellungen unter Ignorierte Spieler.",
+  ["Click: hide in WSW for 1 hour. Right-click: choose how long. Bring players back in Settings, Hidden players."] = "Klick: 1 Stunde in WSW ausblenden. Rechtsklick: Dauer wählen. Zurückholen kannst du Spieler in den Einstellungen unter Ausgeblendete Spieler.",
   ["Close"] = "Schließen", ["Open it again with /wsw or the minimap button."] = "Mit /wsw oder dem Minikarten-Knopf öffnest du es wieder.",
   ["Buffs, sentences and settings"] = "Buffs, Sätze und Einstellungen", ["Opens the big WSW window."] = "Öffnet das große WSW-Fenster.",
   ["Targets the next player, shows an arrow over them and whispers. You can set a key for this in the game's key bindings."] = "Wählt den nächsten Spieler an, zeigt einen Pfeil über ihm und flüstert. In der Tastaturbelegung des Spiels kannst du eine Taste dafür setzen.",
@@ -60,7 +60,7 @@ local DE = {
   ["Everything deleted. WSW starts fresh."] = "Alles gelöscht. WSW fängt neu an.",
   ["WSW is ready. Type /wsw to open it."] = "WSW ist bereit. Mit /wsw öffnest du es.",
   ["/wsw  open or close the small window"] = "/wsw  kleines Fenster öffnen oder schließen",
-  ["/wsw settings  open the big window (also: buffs, portals, sentences, ignored)"] = "/wsw settings  großes Fenster öffnen (auch: buffs, portals, sentences, ignored)",
+  ["/wsw settings  open the big window (also: buffs, portals, sentences, hidden)"] = "/wsw settings  großes Fenster öffnen (auch: buffs, portals, sentences, hidden)",
   ["/wsw reset-window  put both windows back   /wsw about  links"] = "/wsw reset-window  beide Fenster zurücksetzen   /wsw about  Links",
 
   -- the big window
@@ -95,12 +95,16 @@ local DE = {
   ["Click: small window. Right-click: big window. Drag: move the button."] = "Klick: kleines Fenster. Rechtsklick: großes Fenster. Ziehen: Knopf verschieben.",
 
   -- settings
-  ["General"] = "Allgemein", ["Asking"] = "Fragen", ["Small window"] = "Kleines Fenster", ["Ignored players"] = "Ignorierte Spieler",
+  ["General"] = "Allgemein", ["Asking"] = "Fragen", ["Small window"] = "Kleines Fenster", ["Hidden players"] = "Ausgeblendete Spieler",
   ["Data and help"] = "Daten und Hilfe",
   ["Language, look and the minimap button."] = "Sprache, Aussehen und der Minikarten-Knopf.",
   ["How WSW talks to other players."] = "Wie WSW mit anderen Spielern spricht.",
   ["When the small window opens and how big it is."] = "Wann das kleine Fenster aufgeht und wie groß es ist.",
-  ["WSW does not show or ask these players. They can still whisper you."] = "WSW zeigt und fragt diese Spieler nicht. Dir flüstern können sie weiterhin.",
+  ["Players that WSW leaves out of its lists."] = "Spieler, die WSW in seinen Listen weglässt.",
+  ["This is NOT the game's ignore list!"] = "Das ist NICHT die Ignorierliste des Spiels!",
+  ["WSW never puts anybody on ignore. These players are only hidden inside WSW."] = "WSW setzt niemanden auf Ignorieren. Diese Spieler sind nur in WSW ausgeblendet.",
+  ["You still see their chat, and they can whisper, invite and trade with you as always."] = "Du siehst ihren Chat weiterhin. Flüstern, Einladen und Handeln gehen wie immer.",
+  ["WSW just does not list or ask them until their time is up or you bring them back."] = "WSW zeigt und fragt sie nur nicht, bis die Zeit um ist oder du sie zurückholst.",
   ["Sample data, version and links."] = "Beispieldaten, Version und Links.",
   ["Addon language"] = "Sprache des Addons", ["The language of all WSW windows. It does not change your whispers."] = "Die Sprache aller WSW-Fenster. Dein Flüstern ändert sie nicht.",
   ["Look"] = "Aussehen", ["The colours of the windows."] = "Die Farben der Fenster.",

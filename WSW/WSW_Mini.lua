@@ -243,7 +243,7 @@ local function newRow(parent)
       })
     else Core.ignore(name, "hour", class) end
   end
-  T.tip(r.x, function() return L("Hide this player"), L("Click: hide for 1 hour. Right-click: choose how long. Bring players back in Settings, Ignored players.") end)
+  T.tip(r.x, function() return L("Hide this player"), L("Click: hide in WSW for 1 hour. Right-click: choose how long. Bring players back in Settings, Hidden players.") end)
   r.ask = { secureAsk(r, nil, 62, 24), secureAsk(r, nil, 62, 24) }
   T.tip(r, function() return cityTip(r) end)
   for _, b in ipairs(r.ask) do T.tip(b, function() return cityTip(r) end) end

@@ -13,7 +13,7 @@ local PAGES = {
   { key = "asking", name = "Asking", desc = "How WSW talks to other players." },
   { key = "arrow", name = "Arrow", desc = "The arrow that shows you where a player is. Only you see it." },
   { key = "small", name = "Small window", desc = "When the small window opens and how big it is." },
-  { key = "ignored", name = "Ignored players", desc = "WSW does not show or ask these players. They can still whisper you." },
+  { key = "ignored", name = "Hidden players", desc = "Players that WSW leaves out of its lists." },
   { key = "data", name = "Data and help", desc = "Sample data, version and links." },
 }
 local BY = {}
@@ -181,10 +181,33 @@ function build.small(c)
 end
 
 function build.ignored(c)
+  -- the red box: this is not the game's ignore list
+  local TOP = 122
+  local w = CreateFrame("Frame", nil, c)
+  c.warn = w
+  w:SetHeight(TOP - 14)
+  w:SetPoint("TOPLEFT", c, "TOPLEFT", 12, 0)
+  w:SetPoint("RIGHT", c, "RIGHT", -12, 0)
+  local function side(col, ...) local t = w:CreateTexture(nil, ...) t:SetColorTexture(col[1], col[2], col[3], 1) return t end
+  local edge = side({ 0.95, 0.2, 0.15 }, "BACKGROUND", nil, 0)
+  edge:SetAllPoints()
+  local fill = side({ 0.3, 0.045, 0.04 }, "BORDER")
+  fill:SetPoint("TOPLEFT", 2, -2) fill:SetPoint("BOTTOMRIGHT", -2, 2)
+  w.title = T.text(w, 17, { 1, 1, 1, 1 })
+  w.title:SetPoint("TOPLEFT", 16, -13)
+  w.lines = {}
+  for i = 1, 3 do
+    w.lines[i] = T.text(w, 13, { 1, 0.86, 0.83, 1 })
+    w.lines[i]:SetPoint("TOPLEFT", 16, -20 - i * 20)
+  end
   c.list, c.empty = {}, T.text(c, 12, "dim")
-  c.empty:SetPoint("TOPLEFT", 12, -8)
+  c.empty:SetPoint("TOPLEFT", 12, -TOP - 8)
   c:OnRefresh(function()
     local all, t = Core.hiddenPlayers(), Core.now()
+    w.title:SetText(L("This is NOT the game's ignore list!"))
+    w.lines[1]:SetText(L("WSW never puts anybody on ignore. These players are only hidden inside WSW."))
+    w.lines[2]:SetText(L("You still see their chat, and they can whisper, invite and trade with you as always."))
+    w.lines[3]:SetText(L("WSW just does not list or ask them until their time is up or you bring them back."))
     c.empty:SetText(L("Nobody is hidden. Click the small x next to a player to hide them."))
     c.empty:SetShown(#all == 0)
     for i, p in ipairs(all) do
@@ -192,7 +215,7 @@ function build.ignored(c)
       if not r then
         r = CreateFrame("Frame", nil, c)
         r:SetHeight(34)
-        r:SetPoint("TOPLEFT", c, "TOPLEFT", 0, -(i - 1) * 34)
+        r:SetPoint("TOPLEFT", c, "TOPLEFT", 0, -TOP - (i - 1) * 34)
         r:SetPoint("RIGHT", c, "RIGHT", 0, 0)
         r.hl = T.hover(r)
         r:EnableMouse(true)
@@ -217,7 +240,7 @@ function build.ignored(c)
       r:Show()
     end
     for i = #all + 1, #c.list do c.list[i]:Hide() end
-    c:SetHeight(math.max(30, #all * 34))
+    c:SetHeight(TOP + math.max(30, #all * 34))
   end)
 end
 
