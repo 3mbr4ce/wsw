@@ -71,8 +71,8 @@ function Obj:SetShown(v) if v then self:Show() else self:Hide() end end
 function Obj:GetParent() return self.parent end
 function Obj:SetParent(p) self.parent = p end
 function Obj:IsMouseOver() return self.over or false end
-function Obj:EnableKeyboard(v) self.keys = v end
-function Obj:SetPropagateKeyboardInput(v) assert(not M.combat, "keyboard changed in combat") self.pass = v end
+function Obj:EnableKeyboard(v) assert(not v, "a frame that listens to the keyboard can swallow the key bindings") end
+function Obj:SetPropagateKeyboardInput() error("blocked by the game") end
 function Obj:CreateFontString() return setmetatable({ kind = "FontString", text = "", parent = self }, Obj) end
 function Obj:SetFont() return true end
 function Obj:SetSize(w, h) rawset(self, "_w", w) rawset(self, "_h", h) end
@@ -222,15 +222,17 @@ function M.newClient(identity)
       if ev and ev[event] and s and s.OnEvent then s.OnEvent(f, event, ...) end
     end
   end
-  -- a key press: every shown frame that listens, newest first, until one keeps the key
+  -- a key press: Escape hides all shown special frames, like the game's CloseSpecialWindows; other keys go to the bindings
+  function env.debugstack() return M.stack or "" end
+  function env.closeSpecial()
+    local found
+    for _, n in ipairs(env.UISpecialFrames) do if env[n]:IsShown() then env[n]:Hide() found = true end end
+    M.advance(0.05)
+    return found
+  end
   function env.key(k)
-    for i = #frames, 1, -1 do
-      local f = frames[i]
-      local s = rawget(f, "scripts")
-      if f.shown and f.keys and s and s.OnKeyDown then s.OnKeyDown(f, k) if not f.pass then return "kept" end end
-    end
-    if k == "ESCAPE" then for _, n in ipairs(env.UISpecialFrames) do if env[n]:IsShown() then env[n]:Hide() return "window" end end end
-    return "game"
+    for _, f in ipairs(frames) do local s = rawget(f, "scripts") assert(not (s and (s.OnKeyDown or s.OnKeyUp)), "keyboard script") end
+    return k == "ESCAPE" and env.closeSpecial() and "window" or "game"
   end
   function env.frames() return frames end
   env.filters = {}

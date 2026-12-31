@@ -63,11 +63,11 @@ function UI.create()
   f.shadow = f:CreateTexture(nil, "BACKGROUND", nil, -8)
   f.shadow:SetPoint("TOPLEFT", -6, 6) f.shadow:SetPoint("BOTTOMRIGHT", 6, -10)
   f.shadow:SetColorTexture(0, 0, 0, 0.45)
-  if UISpecialFrames then table.insert(UISpecialFrames, "WSWMainFrame") end
   local pos = Core.S().pos
   if type(pos) == "table" and pos.p then f:SetPoint(pos.p, UIParent, pos.rp or pos.p, pos.x or 0, pos.y or 0)
   else f:SetPoint("CENTER", UIParent, "CENTER", 0, 40) end
   f:SetScript("OnHide", function() T.closeMenu() end)
+  T.onEscape(f, 2, function() f:Hide() end)
 
   local top = T.box(f, "head")
   ui.top = top

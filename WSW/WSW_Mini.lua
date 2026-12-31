@@ -198,9 +198,7 @@ function Mini.create()
   place()
   f:SetScript("OnHide", function() T.closeMenu() end)
   -- Escape closes an open menu first, then the big window, then this one
-  T.onEscape(f, function() Mini.show(false) end, function()
-    return Core.S().miniEscape and not T.menuOpen() and not WSW.UI.ui.frame:IsShown()
-  end)
+  T.onEscape(f, 3, function() if not Core.inCombat() then Mini.show(false) end end, function() return Core.S().miniEscape end, true)
 
   local top = T.box(f, "head")
   ui.top = top
@@ -334,6 +332,7 @@ local function armNext(cands)
 end
 
 function Mini.refresh(auto)
+  T.syncEscape()   -- the setting "Close with Escape" may have changed
   local f = ui.frame
   if not f or Core.inCombat() then return end
   local cands = Core.buffCandidates()

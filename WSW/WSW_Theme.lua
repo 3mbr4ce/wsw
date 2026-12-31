@@ -378,21 +378,45 @@ local function closeMenu() if openMenu then openMenu:Hide() openMenu = nil end e
 T.closeMenu = closeMenu
 function T.menuOpen() return openMenu ~= nil end
 
--- Escape runs fn and goes no further; every other key goes on to the game. want() = false lets Escape through too.
--- The game does not allow this during a fight, so nothing happens then.
-function T.onEscape(frame, fn, want)
-  local function pass(on) if not (InCombatLockdown and InCombatLockdown()) then frame:SetPropagateKeyboardInput(on) return true end end
-  frame:HookScript("OnShow", function(self) if pass(true) then self:EnableKeyboard(true) end end)
-  frame:HookScript("OnHide", function(self) self:EnableKeyboard(false) end)
-  frame:HookScript("OnKeyDown", function(_, key)
-    local mine = key == "ESCAPE" and (not want or want())
-    if pass(not mine) and mine then fn() end
-  end)
+-- Escape. WSW never listens to the keyboard (that can swallow all your key bindings). Instead one empty frame is in
+-- the game's own list of windows that Escape closes. It is shown while something of WSW is open; when the game hides
+-- it, the topmost WSW window closes: 1 = menus, 2 = the big window, 3 = the small window.
+local esc, layers = nil, {}
+local function top()
+  for level = 1, 3 do
+    for _, l in ipairs(layers) do if l.level == level and l.frame:IsShown() and (not l.want or l.want()) then return l end end
+  end
+end
+function T.syncEscape()
+  if not esc or esc.busy then return end
+  esc.busy = true
+  esc:SetShown(top() ~= nil)
+  esc.busy = nil
+end
+-- want() = false leaves Escape to the game; stay = true: opening the map or another game window does not close it
+function T.onEscape(frame, level, fn, want, stay)
+  if not esc then
+    esc = CreateFrame("Frame", "WSWEscapeFrame", UIParent)
+    esc:SetSize(1, 1)
+    esc:SetPoint("TOPLEFT")
+    esc:Hide()
+    if UISpecialFrames then table.insert(UISpecialFrames, "WSWEscapeFrame") end
+    esc:SetScript("OnHide", function(self)
+      if self.busy or self:IsShown() then return end   -- still "shown": only the whole interface was hidden (Alt+Z)
+      local l, stack = top(), debugstack and debugstack() or ""
+      self.busy = true
+      if l and not (l.stay and (stack:find("ShowUIPanel", 1, true) or stack:find("WithExceptions", 1, true))) then l.fn() end
+      C_Timer.After(0, function() self.busy = nil T.syncEscape() end)
+    end)
+  end
+  layers[#layers + 1] = { frame = frame, level = level, fn = fn, want = want, stay = stay }
+  frame:HookScript("OnShow", T.syncEscape)
+  frame:HookScript("OnHide", T.syncEscape)
 end
 
 -- an open list or menu closes with Escape and with a click anywhere else (that click still does its work)
 local function closable(m)
-  T.onEscape(m, closeMenu)
+  T.onEscape(m, 1, closeMenu)
   m:RegisterEvent("GLOBAL_MOUSE_DOWN")
   m:SetScript("OnEvent", function(self)
     if openMenu == self and not self:IsMouseOver() and not (self.owner and self.owner:IsMouseOver()) then closeMenu() end

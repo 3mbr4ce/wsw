@@ -199,11 +199,11 @@ Core.setDemo(false) M.advance(1) ok(not row("Kira Stonewell"), "sample off")
 start() people() M.advance(2) local x, pop = row("Kira Stonewell").x, nil
 x:Click("RightButton") pop = W.Theme.pop ok(pop:IsShown(), "menu open") pop.over = true E.fire("GLOBAL_MOUSE_DOWN", "LeftButton") ok(pop:IsShown(), "a click in the menu keeps it") pop.over = false
 E.fire("GLOBAL_MOUSE_DOWN", "LeftButton") ok(not pop:IsShown(), "a click elsewhere closes the menu") ok(not Core.isIgnored("Kira Stonewell"), "and hides nobody")
-x:Click("RightButton") eq(E.key("W"), "game", "other keys reach the game") ok(pop:IsShown(), "and keep the menu") eq(E.key("ESCAPE"), "kept", "Escape is used by the menu") ok(not pop:IsShown() and Mini.ui.frame:IsShown(), "Escape closes only the menu")
+x:Click("RightButton") eq(E.key("W"), "game", "other keys reach the game") ok(pop:IsShown(), "and keep the menu") eq(E.key("ESCAPE"), "window", "Escape is used by the menu") ok(not pop:IsShown() and Mini.ui.frame:IsShown(), "Escape closes only the menu")
 x:Click("RightButton") x:Click("RightButton") ok(not pop:IsShown(), "a second right-click closes the menu")
 W.UI.show(true) W.Settings.open("small") eq(E.key("ESCAPE"), "window", "Escape: the big window first") ok(Mini.ui.frame:IsShown() and not W.UI.ui.frame:IsShown(), "the small one stays")
-eq(E.key("ESCAPE"), "kept", "then the small window") M.advance(3) ok(not Mini.ui.frame:IsShown(), "and it stays closed")
-E.SlashCmdList.WSW("") Core.S().miniEscape = false eq(E.key("ESCAPE"), "game", "setting off: Escape goes to the game") ok(Mini.ui.frame:IsShown(), "and the small window stays")
+eq(E.key("ESCAPE"), "window", "then the small window") M.advance(3) ok(not Mini.ui.frame:IsShown(), "and it stays closed")
+E.SlashCmdList.WSW("") Core.S().miniEscape = false Core.changed() eq(E.key("ESCAPE"), "game", "setting off: Escape goes to the game") ok(Mini.ui.frame:IsShown(), "and the small window stays")
 row("Kira Stonewell").x:Click("RightButton") E.key("ESCAPE") ok(not pop:IsShown(), "the menu still closes") row("Kira Stonewell").x:Click("RightButton") E.fire("PLAYER_REGEN_DISABLED") M.combat = true ok(not pop:IsShown(), "a fight closes the menu") eq(E.key("ESCAPE"), "game", "nothing is caught in combat") M.combat = false
 W.UI.show(true) W.UI.selectTab("portals") local dd = W.UI.pages.portals.tip dd:Click() ok(dd.menu:IsShown(), "drop-down open") E.fire("GLOBAL_MOUSE_DOWN", "LeftButton") ok(not dd.menu:IsShown(), "drop-down closes too") dd:Click() E.key("ESCAPE") ok(not dd.menu:IsShown() and W.UI.ui.frame:IsShown(), "Escape closes the list, not the window")
 -- hover over a city: who the mages are
@@ -227,6 +227,12 @@ Mini.show(true) Mini.ui.tabs.portals:Click() ok(not Mini.ui.rows[1].find:IsShown
 start() people() M.advance(2) row("Borin Deepforge").ask[1]:Click() eq(what("Maela Dawnford"), "Lv 60, Blessing of Might", "asked for Kings: the next paladin gets Might at once")
 unit("nameplate5", "Third", "Pala", "PALADIN") M.advance(2) eq(what("Third Pala"), "Lv 60, Blessing of Kings", "third paladin: Kings in reserve")
 start() people() M.advance(2) row("Borin Deepforge").ask[1]:Click() E.fire("CHAT_MSG_WHISPER", "sec", "Borin Deepforge") M.advance(150) eq(what("Maela Dawnford"), "Lv 60, Blessing of Might", "after a reply Kings stays with that paladin")
+-- key bindings: WSW never catches keys, Escape goes through the game's own list
+start() people() M.advance(2) ok(Mini.ui.frame:IsShown(), "small window open") for _, k in ipairs({ "W", "1", "SPACE", "F1" }) do eq(E.key(k), "game", "key " .. k .. " reaches the game") end
+E.fire("PLAYER_REGEN_DISABLED") M.combat = true eq(E.key("1"), "game", "in combat too") eq(E.key("ESCAPE"), "game", "Escape in combat: the game's") M.combat = false E.fire("PLAYER_REGEN_ENABLED") ok(Mini.ui.frame:IsShown(), "back after the fight")
+M.stack = "ShowUIPanel" E.closeSpecial() ok(Mini.ui.frame:IsShown(), "opening the map keeps the small window") M.stack = nil eq(E.key("ESCAPE"), "window", "Escape works after that") ok(not Mini.ui.frame:IsShown(), "and closes it") eq(E.key("ESCAPE"), "game", "the next Escape is the game's")
+Mini.show(true) Mini.show(false) eq(E.key("ESCAPE"), "game", "closed with the mouse: Escape is free")
+start() people() M.advance(2) Mini.show(false) W.UI.show(true) W.Theme.syncEscape() eq(E.key("ESCAPE"), "window", "big window alone") ok(not W.UI.ui.frame:IsShown(), "closed by Escape")
 -- tip: only the amount, only on portals
 start() for _, k in ipairs({ "30s", "40s", "50s", "60s", "70s", "80s", "90s", "1g", "2g", "3g" }) do Core.S().tip = k
   for _, lang in ipairs({ "en", "de" }) do local s, found = Core.sentence(lang, "stormwind", "Kira Stonewell") for _, x in ipairs(W.TEMPLATES[lang].stormwind) do if x:gsub("{name}", "Kira") .. " " .. k == s then found = true end end ok(found, "tip " .. k .. " " .. lang) end end
