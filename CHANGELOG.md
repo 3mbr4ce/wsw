@@ -1,5 +1,14 @@
 # Changelog
 
+## 5.0.0
+
+**Welcome to the WASD AddOn Suite.** AWA, DSD, DWD and WSW now belong together: same look, same version number, and an update every second Saturday.
+
+### New
+* WSW is now part of the WASD AddOn Suite by 3mbr4ce.
+* The About page shows all four addons of the suite, in English and German. You find it in Settings, About WSW, or with /wsw about.
+* The page in the game's options is now short and opens the same About page.
+
 ## 1.1
 
 ### Busy players

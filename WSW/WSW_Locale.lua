@@ -196,11 +196,10 @@ local DE = {
   ["Ask next (English)"] = "Nächsten fragen (Englisch)", ["Ask next (German)"] = "Nächsten fragen (Deutsch)",
 
   -- the page in the game's options
-  ["Version %s"] = "Version %s", ["Open WSW settings"] = "WSW-Einstellungen öffnen", ["Open WSW"] = "WSW öffnen", ["About"] = "Über",
-  ["Asks players near you for buffs and portals. All settings are in WSW's own window."] = "Fragt Spieler in deiner Nähe nach Buffs und Portalen. Alle Einstellungen findest du im WSW-Fenster.",
+  ["Version %s"] = "Version %s", 
+  ["Open the About page"] = "Info-Seite öffnen",
   ["Click a link and press Ctrl+C to copy it."] = "Klick auf einen Link und drück Strg+C, um ihn zu kopieren.",
-  ["Hey, I'm 3mbr4ce. Right now I spend most of my time in WoW Forever. I'm a pretty casual player, but I know the game, my class and addons really well.\n\nWSW started with a simple wish: standing in a city before a dungeon, I wanted my buffs without typing the same whisper ten times. It finds the players near you who can help, asks them politely and says thanks.\n\nI build my addons for the way I play and figured some of you might enjoy them too. All of them are on my CurseForge page, and everything is free to use."] =
-    "Hey, ich bin 3mbr4ce. Zurzeit verbringe ich die meiste Zeit in WoW Forever. Ich spiele eher locker, kenne das Spiel, meine Klasse und Addons aber richtig gut.\n\nWSW fing mit einem einfachen Wunsch an: Vor einem Dungeon wollte ich in der Stadt meine Buffs, ohne zehnmal dasselbe zu flüstern. Es findet Spieler in deiner Nähe, die helfen können, fragt sie höflich und sagt danke.\n\nIch baue meine Addons so, wie ich spiele, und dachte mir, dass sie einigen von euch auch gefallen. Alle findest du auf meiner CurseForge-Seite, und alles ist kostenlos.",
+  ["Why I made WSW, and my other addons."] = "Warum es WSW gibt, und meine anderen Addons.",
 }
 WSW.DE = DE
 

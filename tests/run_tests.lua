@@ -190,7 +190,7 @@ for _, f in ipairs({ "Core", "Mini", "UI", "Settings", "Options", "Theme", "Tour
   for a, b in s:gmatch('[rR]ow%(c, "([^"]+)", "([^"]+)"') do need(a) need(b) end
   for k in s:gmatch('title = "(.-)"') do need(k) end for k in s:gmatch('text = "(.-)"') do need(k) end for a, b in s:gmatch('  { "(%d%. [^"]+)", "([^"]+)"') do need(a) need(b) end for k in s:gmatch('desc = "(.-)"') do need(k) end for k in s:gmatch('name = "(.-)"') do if k ~= "WSW" then need(k) end end
 end
-ok(W.DE[W.Options.ABOUT_TEXT], "About text in German") for _, k in ipairs({ "You hid this player", "No reaction, hidden for buffs only", "You need these", "Of little use to you", "Buffs", "Sentences" }) do if not W.DE[k] then missing[#missing + 1] = k end end
+for _, k in ipairs({ "You hid this player", "No reaction, hidden for buffs only", "You need these", "Of little use to you", "Buffs", "Sentences" }) do if not W.DE[k] then missing[#missing + 1] = k end end
 eq(#missing, 0, "German text missing for: " .. table.concat(missing, " / "))
 
 -- the guided tour: made-up players, nothing whispered, nothing saved
@@ -325,6 +325,15 @@ M.reset() E = M.newClient({ first = "Aric", surname = "Vale" }) W = M.load(E, "W
 ok(not W.UI.ui.frame, "waits for the end of the fight") M.combat = false E.fire("PLAYER_REGEN_ENABLED") ok(W.UI.ui.frame ~= nil and W.UI.ui.frame:IsShown(), "then starts") E.fire("PLAYER_REGEN_ENABLED")
 -- commands, delete, options page
 start() for _, c in ipairs({ "settings", "buffs", "ignored", "hidden", "about", "help", "reset-window", "" }) do E.SlashCmdList.WSW(c) end
-E.optionsPanel:GetScript("OnShow")(E.optionsPanel) do local f = io.open(DIR and DIR .. "/WSW_Options.lua" or "WSW/WSW_Options.lua") ok(not f:read("*a"):find("/dsd", 1, true), "options page names /wsw") f:close() end W.Settings.deleteAll() ok(W.UI.pages.first:IsShown() and not Core.S().setupDone, "delete everything starts fresh")
+E.optionsPanel:GetScript("OnShow")(E.optionsPanel) eq(W.Options.ui.partOf:GetText(), "Part of WASD AddOn Suite by 3mbr4ce", "options page: suite line")
+-- the About page and the suite line, in both languages, without a reload
+W.UI.ui.frame:Hide() W.Options.ui.open:GetScript("OnClick")(W.Options.ui.open) ok(W.UI.ui.frame:IsShown() and W.Settings.ui.contents.about:IsShown(), "the options button opens the About page")
+W.Settings.open("general") W.Settings.ui.suite:GetScript("OnClick")(W.Settings.ui.suite) ok(W.Settings.ui.contents.about:IsShown(), "the suite line opens it") W.Settings.open("general") E.SlashCmdList.WSW("about") ok(W.Settings.ui.contents.about:IsShown(), "/wsw about opens it")
+do local a = W.Settings.ui.contents.about.about eq(#a.list, 4, "all four addons") eq(a.list[1].name:GetText() .. a.list[4].cmd:GetText(), "AWA - Azeroth Weighing & Assay/wsw", "in the right order") eq(W.VERSION, W.VERSION:match("^%d+%.%d+%.%d+$"), "three-part version")
+  a.links[1].box:SetText("x") a.links[1].box.onChange("x") eq(a.links[1].box:GetText(), W.Suite.LINKS[1].url, "links are read-only") eq(a.partOf:GetText(), "Part of WASD AddOn Suite by 3mbr4ce", "English")
+  Core.S().lang = "de" Core.changed() W.Settings.refresh() eq(a.partOf:GetText(), "Teil der WASD AddOn Suite von 3mbr4ce", "German at once") eq(W.Settings.ui.suite.label:GetText(), a.partOf:GetText(), "also in the list") eq(a.paras[2]:GetText(), W.Suite.story("WSW", "de"), "the story in German")
+  E.optionsPanel:GetScript("OnShow")(E.optionsPanel) eq(W.Options.ui.open:GetText(), "Info-Seite öffnen", "options page in German") Core.S().lang = "en" end
+for f in io.popen("ls WSW/*.lua WSW/*.md WSW/*.toc WSW/*.txt"):lines() do local h = io.open(f) local s = h:read("*a"):gsub("%-%-[^\n]*", ""):lower() h:close() for _, w in ipairs({ "ko%-?fi", "coffee", "kaffee", "donat", "spende" }) do ok(not s:find(w), f .. ": no " .. w) end end
+W.Settings.deleteAll() ok(W.UI.pages.first:IsShown() and not Core.S().setupDone, "delete everything starts fresh")
 local un = {} for k in pairs(M.unknown) do un[#un + 1] = k end table.sort(un) if os.getenv("V") then print("widget calls without a mock: " .. table.concat(un, " ")) end
 print(pass .. " passed, " .. fail .. " failed") os.exit(fail == 0 and 0 or 1)

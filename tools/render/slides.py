@@ -72,7 +72,7 @@ run('Core.S().tip = "50s" Mini.refresh() Mini.ui.rows[1].ask[1]:Click() M.advanc
 SAID = list(g.lua.eval('SAID').values()); print(SAID)
 for t in ('buffs', 'portals', 'sentences'): big(g, 'big-' + t, t)
 run('Core.ignore("Kira Stonewell", "always", "PRIEST") Core.ignore("Sanna Whitlock", "hour", "MAGE") M.advance(130)')
-for k in ('howto', 'general', 'asking', 'busy', 'arrow', 'small', 'ignored', 'data'): setting(g, 'set-' + k, k)
+for k in ('howto', 'general', 'asking', 'busy', 'arrow', 'small', 'ignored', 'data', 'about'): setting(g, 'set-' + k, k)
 g = ready(lang='de'); P['mini-de'] = snap(g, MINI); big(g, 'big-de', 'buffs')
 g = ready(look='blizzard'); P['mini-blizzard'] = snap(g, MINI); big(g, 'big-blizzard', 'buffs')
 for k in P: print(k, [round(v) for v in P[k].rect[2:]], end='  ')
@@ -143,7 +143,9 @@ def put(c, pic, x, y, scale=1.0, crop=None):
 
 
 def title(c, head, sub): write(c, 60, 38, head, 54, GOLD, HEAD); write(c, 62, 112, sub, 25, INK)
-def mark(c, n): write(c, 1860, 1040, 'WSW %s  ·  %d / 10' % (VER, n), 15, DIM, align='r')
+def mark(c, n):
+    if n > 1: write(c, 60, 1040, 'Part of WASD AddOn Suite by 3mbr4ce', 15, DIM)
+    write(c, 1860, 1040, 'WSW %s  ·  %d / 10' % (VER, n), 15, DIM, align='r')
 
 
 def notes(c, x, y, wrap, items, gap=34):
@@ -164,7 +166,10 @@ c = scene(0)
 blend(c, arr(logo.resize((180 * K, 180 * K), Image.LANCZOS)), 72 * K, 170 * K, full)
 y = write(c, 72, 376, 'Whisper\nSome\nWishes', 104, GOLD, HEAD, lead=1.1)
 y = write(c, 74, y + 24, 'Get your buffs and portals with one click.', 29, INK, wrap=440)
-write(c, 74, y + 14, 'For World of Warcraft: Forever\nVersion %s  ·  Type /wsw' % VER, 21, DIM)
+y = write(c, 74, y + 14, 'For World of Warcraft: Forever\nVersion %s  ·  Type /wsw' % VER, 21, DIM)
+wasd = Image.open(REPO + '/docs/wasd-logo.png').convert('RGBA')
+blend(c, arr(wasd.resize((56 * K, 56 * K), Image.LANCZOS)), 72 * K, round((y + 22) * K), full)
+write(c, 140, y + 36, 'Part of WASD AddOn Suite by 3mbr4ce', 21, GOLD)
 put(c, P['mini'], 640, 230, 1.675); put(c, P['stage'], 1310, 230, 1.65); put(c, P['portals'], 1310, 471, 1.337)
 save(c, 1, 'cover')
 
@@ -263,7 +268,7 @@ write(c, 60, 640, 'All features', 30, GOLD, HEAD)
 for i, t in enumerate(ALL): write(c, 60 + i // 7 * 300, 694 + i % 7 * 42, t, 22, INK)
 write(c, 1010, 190, 'Commands', 30, GOLD, HEAD)
 CMD = [('/wsw', 'open or close the small window'), ('/wsw settings', 'open the big window'), ('/wsw buffs', 'also portals, sentences, hidden'),
-       ('/wsw tour', 'the guided tour'), ('/wsw reset-window', 'put both windows back'), ('/wsw about', "WSW in the game's options"), ('/wsw help', 'list all commands')]
+       ('/wsw tour', 'the guided tour'), ('/wsw reset-window', 'put both windows back'), ('/wsw about', 'WSW and my other addons'), ('/wsw help', 'list all commands')]
 for i, (a, b) in enumerate(CMD): write(c, 1010, 246 + i * 46, a, 24, GOLD); write(c, 1260, 246 + i * 46, b, 24, INK)
 write(c, 1010, 640, 'Links', 30, GOLD, HEAD)
 for i, (a, b) in enumerate((('CurseForge', 'curseforge.com/members/3mbr4ce'), ('GitHub', 'github.com/3mbr4ce/wsw'), ('YouTube', 'youtube.com/@3mbr4ce'), ('All links', 'linktr.ee/3mbr4ce'))):
@@ -274,7 +279,7 @@ save(c, 10, 'everything')
 for i, (k, n) in enumerate([('welcome', 'welcome'), ('mini', 'small-window'), ('got', 'small-window-asked'), ('portals', 'small-window-portals'), ('city', 'small-window-city-search'),
         ('mini-de', 'small-window-german'), ('mini-blizzard', 'small-window-blizzard-look'), ('tour', 'tour'), ('big-buffs', 'buffs'), ('big-portals', 'portals'), ('big-sentences', 'sentences'), ('big-de', 'buffs-german'),
         ('set-howto', 'settings-how-to-use-wsw'), ('set-general', 'settings-general'), ('set-asking', 'settings-asking'), ('set-busy', 'settings-busy-players'), ('set-arrow', 'settings-arrow'),
-        ('set-small', 'settings-small-window'), ('set-ignored', 'settings-hidden-players'), ('set-data', 'settings-data-and-help')], 1):
+        ('set-small', 'settings-small-window'), ('set-ignored', 'settings-hidden-players'), ('set-data', 'settings-data-and-help'), ('set-about', 'settings-about-wsw')], 1):
     l, b, w, h = P[k].rect
     d = np.zeros((round(h * 2), round(w * 2), 3), np.float32) + .08
     draw(d, P[k], -l * 2, -(g.H - b - h) * 2, 2, g.H)

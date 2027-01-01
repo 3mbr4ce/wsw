@@ -1,4 +1,4 @@
-# WSW 1.1: slide descriptions
+# WSW 5.0.0: slide descriptions
 
 One line per slide, in order, ready to paste on CurseForge.
 
@@ -15,13 +15,13 @@ One line per slide, in order, ready to paste on CurseForge.
 
 | Slide | File |
 |---|---|
-| 1 | `wsw-1.1-01-cover.png` |
-| 2 | `wsw-1.1-02-quick-start.png` |
-| 3 | `wsw-1.1-03-small-window.png` |
-| 4 | `wsw-1.1-04-one-click.png` |
-| 5 | `wsw-1.1-05-who-was-asked.png` |
-| 6 | `wsw-1.1-06-buffs.png` |
-| 7 | `wsw-1.1-07-portals.png` |
-| 8 | `wsw-1.1-08-sentences.png` |
-| 9 | `wsw-1.1-09-settings.png` |
-| 10 | `wsw-1.1-10-everything.png` |
+| 1 | `wsw-5.0.0-01-cover.png` |
+| 2 | `wsw-5.0.0-02-quick-start.png` |
+| 3 | `wsw-5.0.0-03-small-window.png` |
+| 4 | `wsw-5.0.0-04-one-click.png` |
+| 5 | `wsw-5.0.0-05-who-was-asked.png` |
+| 6 | `wsw-5.0.0-06-buffs.png` |
+| 7 | `wsw-5.0.0-07-portals.png` |
+| 8 | `wsw-5.0.0-08-sentences.png` |
+| 9 | `wsw-5.0.0-09-settings.png` |
+| 10 | `wsw-5.0.0-10-everything.png` |

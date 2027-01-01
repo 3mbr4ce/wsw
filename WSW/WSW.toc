@@ -1,9 +1,9 @@
 ## Interface: 16001
 ## Title: WSW - Whisper Some Wishes
-## Notes: Asks players near you for buffs and portals: one click targets, marks and whispers, in English or German, and says thanks (/wsw).
-## Notes-deDE: Fragt Spieler in deiner Nähe nach Buffs und Portalen: ein Klick wählt an, markiert und flüstert, auf Deutsch oder Englisch, und bedankt sich (/wsw).
+## Notes: Asks players near you for buffs and portals: one click targets, marks and whispers, in English or German, and says thanks (/wsw). Part of WASD AddOn Suite by 3mbr4ce.
+## Notes-deDE: Fragt Spieler in deiner Nähe nach Buffs und Portalen: ein Klick wählt an, markiert und flüstert, auf Deutsch oder Englisch, und bedankt sich (/wsw). Teil der WASD AddOn Suite von 3mbr4ce.
 ## Author: 3mbr4ce
-## Version: 1.1
+## Version: 5.0.0
 ## X-License: All Rights Reserved
 ## X-Website: https://linktr.ee/3mbr4ce
 ## SavedVariables: WSWDB
@@ -12,6 +12,7 @@
 ## Category: Buffs & Debuffs
 
 WSW_Locale.lua
+Suite.lua
 WSW_Sentences.lua
 WSW_NPCs.lua
 WSW_Theme.lua

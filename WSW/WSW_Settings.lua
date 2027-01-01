@@ -1,7 +1,7 @@
 -- WSW: Whisper Some Wishes - the Settings tab: a list of pages on the left with a search box, one page at a time on
 -- the right. Every row has a title, one line that says what it does and the control. Changes are saved right away.
 local ADDON, WSW = ...
-local Core, T = WSW.Core, WSW.Theme
+local Core, T, Suite = WSW.Core, WSW.Theme, WSW.Suite
 local L = function(...) return WSW.L(...) end
 
 local Settings = {}
@@ -17,6 +17,7 @@ local PAGES = {
   { key = "small", name = "Small window", desc = "When the small window opens and how big it is." },
   { key = "ignored", name = "Hidden players", desc = "Players that WSW leaves out of its lists." },
   { key = "data", name = "Data and help", desc = "Sample data, version and links." },
+  { key = "about", name = "About WSW", desc = "Why I made WSW, and my other addons." },
 }
 local BY = {}
 for _, p in ipairs(PAGES) do p.title = p.name BY[p.key] = p end
@@ -339,7 +340,7 @@ function build.data(c)
   del.onClick = function() if del.sure then Settings.deleteAll() else del.sure = true Settings.refresh() end end
   row(c, "Delete everything", "Removes your own sentences, buff choices and hidden players. Asks you first.", del)
   local about = T.button(c, "", nil, 24, "btn")
-  about.onClick = function() WSW.Options.open() end
+  about.onClick = function() Settings.open("about") end
   row(c, "About WSW", function() return L("Version %s, links.", WSW.VERSION) end, about)
   c:OnRefresh(function()
     demo:Set(Core.demo ~= nil)
@@ -347,6 +348,79 @@ function build.data(c)
     about:SetLabel(L("Open"), true)
   end)
   c:SetScript("OnHide", function() del.sure = nil end)
+end
+
+-- About WSW: the same page, in the same order, as in the other addons of the WASD AddOn Suite (texts in Suite.lua)
+function build.about(c)
+  local W, X = 660, 12
+  local function pic(name, size)
+    local t = c:CreateTexture(nil, "ARTWORK")
+    t:SetSize(size, size)
+    t:SetTexture(T.MEDIA .. name)
+    return t
+  end
+  local function at(part, x, y) part:ClearAllPoints() part:SetPoint("TOPLEFT", c, "TOPLEFT", x, -y) end
+  local a = { logo = pic("Logo", 56), wasd = pic("Suite\\WASD", 20), list = {}, links = {}, paras = {} }
+  c.about = a
+  a.name = T.text(c, 17, "gold")
+  a.version = T.text(c, 12, "dim")
+  a.partOf = T.text(c, 13, "gold")
+  for i = 1, 3 do a.paras[i] = T.wrap(T.text(c, 12.5, "ink"), W) end
+  a.listTitle = T.text(c, 15, "gold")
+  for i, addon in ipairs(Suite.ADDONS) do
+    local r = { icon = pic("Suite\\" .. addon.key, 34), name = T.text(c, 13, "ink"), cmd = T.text(c, 13, "gold"), desc = T.text(c, 11.5, "dim") }
+    r.name:SetText(addon.key .. " - " .. addon.name)
+    r.cmd:SetText(addon.cmd)
+    r.cmd:SetPoint("LEFT", r.name, "RIGHT", 10, 0)
+    a.list[i] = r
+  end
+  for i, link in ipairs(Suite.LINKS) do
+    local r = { label = T.text(c, 12.5, "ink"), box = T.input(c, 420, "", 24, 200) }
+    r.box:SetText(link.url)
+    r.box:SetCursorPosition(0)
+    -- read-only: whatever is typed, the link comes back
+    r.box.onChange = function(text) if text ~= link.url then r.box:SetText(link.url) r.box:HighlightText() end end
+    r.box:HookScript("OnEditFocusGained", function(self) self:HighlightText() end)
+    a.links[i] = r
+  end
+  a.hint = T.text(c, 11.5, "dim")
+  a.ai = T.text(c, 11.5, "dim")
+  c:OnRefresh(function()
+    local lang = WSW.lang()
+    a.name:SetText("WSW - " .. WSW.TAGLINE)
+    a.version:SetText(L("Version %s", WSW.VERSION) .. " · /wsw")
+    a.partOf:SetText(Suite.text("partOf", lang))
+    for i, text in ipairs({ Suite.text("hello", lang), Suite.story("WSW", lang), Suite.text("why", lang) }) do a.paras[i]:SetText(text) end
+    a.listTitle:SetText(Suite.text("listTitle", lang))
+    a.hint:SetText(L("Click a link and press Ctrl+C to copy it."))
+    a.ai:SetText(Suite.text("ai", lang))
+    at(a.logo, X, 2) at(a.name, X + 68, 2) at(a.version, X + 68, 23) at(a.wasd, X + 68, 39) at(a.partOf, X + 94, 42)
+    local y = 74
+    for _, p in ipairs(a.paras) do at(p, X, y) y = y + math.ceil(p:GetStringHeight() or 32) + 10 end
+    y = y + 6
+    at(a.listTitle, X, y)
+    y = y + 26
+    for i, r in ipairs(a.list) do
+      at(r.icon, X, y) at(r.name, X + 46, y + 2) at(r.desc, X + 46, y + 19)
+      r.desc:SetText(Suite.label(Suite.ADDONS[i], lang))
+      y = y + 42
+    end
+    y = y + 8
+    for i, r in ipairs(a.links) do
+      at(r.label, X, y + 6) at(r.box, X + 232, y)
+      r.label:SetText(Suite.label(Suite.LINKS[i], lang))
+      y = y + 30
+    end
+    at(a.hint, X, y + 2)
+    at(a.ai, X, y + 30)
+    c:SetHeight(y + 50)
+  end)
+end
+
+-- the About page, from /wsw about, the suite line and the game's options
+function Settings.about()
+  WSW.UI.show(true)
+  Settings.open("about")
 end
 
 function Settings.deleteAll()
@@ -393,6 +467,15 @@ function Settings.build(page, UI)
     b:SetScript("OnClick", function() Settings.open(p.key) end)
     ui.items[#ui.items + 1] = b
   end
+  -- the suite line at the bottom of the list; a click opens the About page
+  local suite = CreateFrame("Button", nil, tree)
+  ui.suite = suite
+  suite:SetPoint("BOTTOMLEFT", 0, 6) suite:SetPoint("BOTTOMRIGHT", -1, 6)
+  suite:SetHeight(40)
+  suite.hl = T.hover(suite) suite.hl:SetAllPoints()
+  suite.label = T.wrap(T.text(suite, 11.5, "dim"), TREE_W - 28)
+  suite.label:SetPoint("LEFT", 14, 0)
+  suite:SetScript("OnClick", function() Settings.open("about") end)
   -- the page
   local right = CreateFrame("Frame", nil, page)
   ui.right = right
@@ -504,6 +587,7 @@ function Settings.refresh()
   local page = ui.page
   -- the tree
   ui.search:SetHint(L("Search settings"))
+  ui.suite.label:SetText(Suite.text("partOf", WSW.lang()))
   local q = ui.query and ui.query ~= "" and ui.query or nil
   local y = -44
   for _, b in ipairs(ui.items) do
@@ -522,7 +606,7 @@ function Settings.refresh()
   -- the page
   for key, c in pairs(ui.contents) do c:SetShown(not q and key == page.current) end
   ui.results:SetShown(q ~= nil)
-  ui.foot:SetShown(not q)
+  ui.foot:SetShown(not q and page.current ~= "about")
   ui.reset:SetShown(not q and (RESET[page.current] ~= nil))
   local h
   if q then
